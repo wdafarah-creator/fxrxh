@@ -13,10 +13,13 @@ export const LABELS = {
 	shot: 'Shot on Sony A7 III',
 	motion: 'Motion design',
 	aiMotion: 'AI-generated \u00b7 Motion design',
+	code: 'Creative coding \u00b7 Visual art',
 };
 
 const WORK = '/Users/farah/Work/video-editing';
 const DESKTOP = '/Users/farah/Desktop/Farah';
+// The folder name really does end in a space.
+const CODE_ART = `${DESKTOP}/designs/notadesignpage/visual code generated art `;
 
 export const artDirection = [
 	{ slug: 'beach-event', sound: true, title: 'Beach Event', label: LABELS.shot, w: 3840, h: 2160, dur: '0:24',
@@ -51,6 +54,15 @@ export const artDirection = [
 	  // repeats anyway.
 	  crop: '1080:1140:0:0',
 	  src: '/Users/farah/Downloads/recording-1788202824159.mp4' },
+
+	// Pixel-art loops written in code, kept together as one small series.
+	{ slug: 'play-better', sound: true, title: 'Play Better', label: LABELS.code, w: 1080, h: 1350, dur: '0:16',
+	  src: `${CODE_ART}/claw.mp4` },
+	{ slug: 'dont-get-hit', sound: true, title: 'Don\u2019t Get Hit', label: LABELS.code, w: 1080, h: 1350, dur: '0:14',
+	  src: `${CODE_ART}/frog.mp4` },
+	// the master's filename has a literal backslash before the extension
+	{ slug: 'snake-dub', sound: true, title: 'Snake Dub', label: LABELS.code, w: 1080, h: 1350, dur: '0:16',
+	  src: `${CODE_ART}/snakedub\\.mp4` },
 
 	{ slug: 'apocalypse', sound: true, title: 'What\u2019s Left of Apocalypse', label: LABELS.ai, w: 1176, h: 1756, dur: '0:05',
 	  src: `${DESKTOP}/SIDEWORK/AI/Whats Left of Apocalypse.mp4` },
