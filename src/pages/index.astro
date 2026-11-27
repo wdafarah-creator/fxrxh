@@ -2,10 +2,9 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Wordmark from '../components/Wordmark.astro';
-import Icon from '../components/Icon.astro';
 
-// One line in the bottom-right corner, cycling. There is no fixed label
-// above it — what Farah is comes first in the rotation and then the
+// One line at the top-left, cycling. There is no fixed label
+// beside it — what Farah is comes first in the rotation and then the
 // disciplines follow, so the corner never carries more than a single line.
 const lead = 'Multidisciplinary designer';
 
@@ -45,35 +44,28 @@ const disciplines = [
 		<div class="film__screen"></div>
 	</div>
 
-	<div class="overlay">
-		<div class="top">
-			<Wordmark />
-
-			<nav class="top__nav">
-				<a class="btn btn--round" data-melt href="/work"><span>Work</span></a>
-				<a class="btn btn--round" data-melt href="/about"><span>About</span></a>
-				<Nav bare />
-			</nav>
-		</div>
-
-		<div></div>
-
-		{/* Balances the contact buttons in the opposite corner. */}
+	{/* Along the top: cycling line left, mark centre, and the dock right,
+	    holding only the places to go. At the foot: contact as plain
+	    underlined links — information, not navigation. */}
+	<div class="overlay overlay--dock">
 		<div class="disciplines" data-list={[lead, ...disciplines].join('|')}>
 			<p class="disciplines__word" data-cycle>{lead}</p>
 		</div>
 
-		<div class="bottom">
-			<a
-				class="btn btn--with-icon"
-				href="https://instagram.com/02fwa"
-				target="_blank"
-				rel="noopener noreferrer"><Icon name="instagram" />@02fwa</a
+		<Wordmark />
+
+		<div class="contact">
+			<a class="contact__link" href="https://instagram.com/02fwa" target="_blank" rel="noopener noreferrer"
+				>@02fwa</a
 			>
-			<a class="btn btn--with-icon" href="mailto:farah@fxrxh.com">
-				<Icon name="email" />farah@fxrxh.com
-			</a>
+			<a class="contact__link" href="mailto:farah@fxrxh.com">farah@fxrxh.com</a>
 		</div>
+
+		<nav class="dock">
+			<a class="btn btn--round" data-melt href="/work"><span>Work</span></a>
+			<a class="btn btn--round" data-melt href="/about"><span>About</span></a>
+			<Nav bare />
+		</nav>
 	</div>
 </Base>
 
