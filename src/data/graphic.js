@@ -222,6 +222,14 @@ export const graphicProjects = [
 				ratio: '16 / 9',
 				caption: 'Character scenes',
 			},
+			// Portrait pieces, kept two across at their own 3:4 so the detail
+			// reads and nothing is cropped.
+			{
+				grid: ['moon-lift.jpg', 'brain-flower.jpg', 'mushrooms.jpg', 'brain-worms.jpg'],
+				cols: 2,
+				ratio: '3 / 4',
+				caption: 'Moon Lift, Brain Flower, Mushrooms, Brain Worms',
+			},
 		],
 	},
 
