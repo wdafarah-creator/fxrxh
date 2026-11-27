@@ -384,6 +384,70 @@ const cover = project.cover ?? project.images.find((i) => i.file)?.file;
 </Base>
 
 <script>
+	// Gallery: the columns drift against each other as the page scrolls —
+	// outer columns one way, the middle the other — so the posters slide past
+	// one another rather than moving as one sheet. Each poster also eases up
+	// into place the first time it is seen. Nothing moves for a reader who
+	// asked for stillness.
+	const gallery = document.querySelector('.gallery');
+	if (gallery && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		const items = [...gallery.children];
+		const SPEED = [-0.09, 0.07, -0.05];
+		const MAX = 80; // px
+		let cols = [];
+
+		// which column each item landed in, read off its left edge
+		const measure = () => {
+			const lefts = [...new Set(items.map((el) => el.offsetLeft))].sort((a, b) => a - b);
+			cols = items.map((el) => lefts.indexOf(el.offsetLeft));
+		};
+
+		let queued = false;
+		const drift = () => {
+			queued = false;
+			const r = gallery.getBoundingClientRect();
+			// 0 when the gallery's middle is at the middle of the screen
+			const off = r.top + r.height / 2 - innerHeight / 2;
+			items.forEach((el, i) => {
+				const y = Math.max(-MAX, Math.min(MAX, off * SPEED[cols[i] % SPEED.length]));
+				el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+			});
+		};
+		const queue = () => {
+			if (!queued) {
+				queued = true;
+				requestAnimationFrame(drift);
+			}
+		};
+
+		measure();
+		drift();
+		addEventListener('scroll', queue, { passive: true });
+		addEventListener('resize', () => {
+			measure();
+			queue();
+		});
+		// images arriving can reflow the columns
+		gallery.querySelectorAll('img').forEach((img) =>
+			img.addEventListener('load', () => {
+				measure();
+				queue();
+			}),
+		);
+
+		gallery.classList.add('is-live');
+		const seen = new IntersectionObserver(
+			(entries) =>
+				entries.forEach((e) => {
+					if (!e.isIntersecting) return;
+					e.target.classList.add('is-in');
+					seen.unobserve(e.target);
+				}),
+			{ rootMargin: '0px 0px -8% 0px' },
+		);
+		items.forEach((el) => seen.observe(el));
+	}
+
 	// Each slideshow runs itself: arrows, dots, keyboard, and an auto-advance
 	// that stops for good the moment someone takes control.
 	document.querySelectorAll('[data-slideshow]').forEach((box) => {
