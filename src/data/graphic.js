@@ -282,6 +282,14 @@ export const graphicProjects = [
 			{ file: 'art-05.jpg', caption: 'Art poster' },
 			{ file: 'art-06.jpg', caption: 'Art poster' },
 			{ file: 'art-08.jpg', caption: 'Art poster' },
+			{ file: 'shut-up-create-something.webp', caption: 'Shut Up & Create Something' },
+			// a pair: one slot, the second state a swipe away from the first
+			{
+				slides: [
+					{ file: 'vinyl-explosion-01.webp', caption: 'Vinyl Explosion \u2014 I' },
+					{ file: 'vinyl-explosion-02.webp', caption: 'Vinyl Explosion \u2014 II' },
+				],
+			},
 		],
 	},
 
@@ -302,6 +310,13 @@ export const graphicProjects = [
 			{ section: 'Book Cover Design', note: 'Penguin Books cover competition \u2014 submitted' },
 			{ file: 'penguin-01.jpg', caption: 'The Uninhabitable Earth \u2014 David Wallace-Wells' },
 			{ file: 'penguin-02.jpg', caption: 'The Uninhabitable Earth \u2014 alternate cover' },
+
+			{ section: 'Fashion Editorial', note: 'Art direction \u00b7 Photoshop & AI \u2014 magazine spreads' },
+			{ file: 'fashion-spread-01.jpg', caption: 'Koi road \u2014 spread' },
+			{ file: 'fashion-spread-02.jpg', caption: 'Blue sky \u2014 spread' },
+
+			{ section: 'Advertising', note: 'Porsche \u2014 concept campaign, magazine spread' },
+			{ file: 'porsche-spread.webp', caption: 'Porsche \u2014 \u201cGo further than you planned.\u201d' },
 
 			{ section: 'Copywriting', note: 'Out of home' },
 			{ file: 'billboard.jpg', caption: '\u201cNo me importa\u201d \u2014 billboard' },
