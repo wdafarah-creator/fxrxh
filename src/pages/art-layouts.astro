@@ -1,0 +1,220 @@
+---
+// Scratch page — four ways to lay out Art Direction & Content and to
+// separate its two halves. Posters stand in for the clips so four
+// layouts are not running twenty-five decoders. Delete once one is picked.
+import Base from '../layouts/Base.astro';
+import { artDirection, groups } from '../data/work.js';
+
+const still = (slug) => `/video/work/posters/${slug}.jpg`;
+const camera = artDirection.filter((i) => i.group === 'camera');
+const made = artDirection.filter((i) => i.group === 'made');
+
+const options = [
+	{
+		id: 'filter',
+		name: 'Filter',
+		note: 'One grid, not two. The pills filter it and the clips restack with a stagger. The separation is something you do rather than something you scroll past — try the buttons.',
+	},
+	{
+		id: 'cards',
+		name: 'Title cards',
+		note: 'Each half opens with a full-bleed frame from its own work, with the name across it. You arrive somewhere rather than reaching a heading.',
+	},
+	{
+		id: 'mosaic',
+		name: 'Mosaic',
+		note: 'Still two bands, but the cells stop being identical — one large, two small, repeating. Reads as a contact sheet laid out by hand.',
+	},
+	{
+		id: 'rails',
+		name: 'Rails',
+		note: 'Each half is a row you scroll sideways. The page stays short and the two halves can never be confused for one another.',
+	},
+];
+---
+
+<Base title="Art direction layouts" description="Scratch page." noindex bodyClass="page">
+	<div class="wrap">
+		<header class="head">
+			<h1>Art direction, four ways</h1>
+			<p>Stills stand in for the clips. The point is the structure and how the two halves are told apart.</p>
+		</header>
+
+		{/* ---------- 01 Filter ---------- */}
+		<section class="opt">
+			<header class="opt__head">
+				<span class="opt__num">01</span><h2>{options[0].name}</h2><p>{options[0].note}</p>
+			</header>
+
+			<div class="filter" data-filter>
+				<div class="filter__bar">
+					<button class="pill is-on" type="button" data-f="all">Everything <i>25</i></button>
+					{groups.map((g) => (
+						<button class="pill" type="button" data-f={g.id}>{g.title} <i>{artDirection.filter((x) => x.group === g.id).length}</i></button>
+					))}
+				</div>
+				<div class="filter__grid">
+					{artDirection.map((item, i) => (
+						<figure class="cell" data-group={item.group} style={`--i:${i}`}>
+							<img src={still(item.slug)} alt="" loading="lazy" />
+							<figcaption>{item.title}</figcaption>
+						</figure>
+					))}
+				</div>
+			</div>
+		</section>
+
+		{/* ---------- 02 Title cards ---------- */}
+		<section class="opt">
+			<header class="opt__head">
+				<span class="opt__num">02</span><h2>{options[1].name}</h2><p>{options[1].note}</p>
+			</header>
+
+			{[{ g: groups[0], items: camera }, { g: groups[1], items: made }].map(({ g, items }) => (
+				<>
+					<div class="card">
+						<img src={still(items[0].slug)} alt="" loading="lazy" />
+						<div class="card__txt">
+							<h3>{g.title}</h3>
+							<p>{g.note}</p>
+							<span class="card__n">{items.length} pieces</span>
+						</div>
+					</div>
+					<div class="grid2">
+						{items.slice(1, 5).map((item) => (
+							<figure class="cell">
+								<img src={still(item.slug)} alt="" loading="lazy" />
+								<figcaption>{item.title}</figcaption>
+							</figure>
+						))}
+					</div>
+				</>
+			))}
+		</section>
+
+		{/* ---------- 03 Mosaic ---------- */}
+		<section class="opt">
+			<header class="opt__head">
+				<span class="opt__num">03</span><h2>{options[2].name}</h2><p>{options[2].note}</p>
+			</header>
+
+			<h3 class="band2">{groups[0].title}</h3>
+			<div class="mosaic">
+				{camera.slice(0, 6).map((item, i) => (
+					<figure class={`cell${i % 3 === 0 ? ' is-big' : ''}`}>
+						<img src={still(item.slug)} alt="" loading="lazy" />
+						<figcaption>{item.title}</figcaption>
+					</figure>
+				))}
+			</div>
+
+			<h3 class="band2">{groups[1].title}</h3>
+			<div class="mosaic">
+				{made.slice(0, 6).map((item, i) => (
+					<figure class={`cell${i % 3 === 0 ? ' is-big' : ''}`}>
+						<img src={still(item.slug)} alt="" loading="lazy" />
+						<figcaption>{item.title}</figcaption>
+					</figure>
+				))}
+			</div>
+		</section>
+
+		{/* ---------- 04 Rails ---------- */}
+		<section class="opt">
+			<header class="opt__head">
+				<span class="opt__num">04</span><h2>{options[3].name}</h2><p>{options[3].note}</p>
+			</header>
+
+			{[{ g: groups[0], items: camera }, { g: groups[1], items: made }].map(({ g, items }) => (
+				<>
+					<h3 class="band2">{g.title} <small>{items.length}</small></h3>
+					<div class="rail">
+						{items.map((item) => (
+							<figure class="cell">
+								<img src={still(item.slug)} alt="" loading="lazy" />
+								<figcaption>{item.title}</figcaption>
+							</figure>
+						))}
+					</div>
+				</>
+			))}
+		</section>
+	</div>
+</Base>
+
+<style>
+	.wrap { padding: calc(var(--pad) * 1.2) var(--pad) var(--pad); }
+	.head { max-width: 44rem; margin-bottom: clamp(2rem, 5vw, 3rem); }
+	.head h1 { font-size: clamp(1.8rem, 5vw, 3.2rem); text-transform: uppercase; letter-spacing: var(--track); margin: 0 0 0.6rem; }
+	.head p, .opt__head p { font-size: var(--fs-small); line-height: 1.6; opacity: 0.7; margin: 0; text-transform: none; letter-spacing: 0; max-width: 38rem; }
+
+	.opt { margin-block: clamp(2.5rem, 7vw, 5rem); }
+	.opt__head { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem clamp(0.8rem, 2vw, 1.5rem); align-items: baseline; margin-bottom: 1.2rem; }
+	.opt__num { font-size: var(--fs-small); color: var(--violet); }
+	.opt__head h2 { margin: 0; font-size: 1rem; text-transform: uppercase; letter-spacing: var(--track-small); }
+	.opt__head p { grid-column: 2; }
+
+	/* shared cell */
+	.cell { margin: 0; display: grid; gap: 0.4rem; }
+	.cell img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: #111; transition: transform 0.5s var(--ease-smooth), filter 0.4s var(--ease-smooth); }
+	.cell figcaption { font-size: 0.7rem; letter-spacing: var(--track-small); opacity: 0.6; }
+	.cell:hover img { transform: scale(1.03); filter: brightness(1.12); }
+
+	/* ---- 01 filter ---- */
+	.filter__bar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+	.pill { background: transparent; border: 1px solid rgba(255,255,255,0.25); color: inherit; font: inherit; font-size: 0.78rem; letter-spacing: var(--track-small); padding: 0.5rem 0.85rem; border-radius: 999px; cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+	.pill i { font-style: normal; opacity: 0.5; margin-left: 0.3em; }
+	.pill:hover { border-color: #fff; }
+	.pill.is-on { background: #fff; border-color: #fff; color: #000; }
+	.filter__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; }
+	.filter__grid .cell { animation: pop 0.45s var(--ease-smooth) both; animation-delay: calc(var(--i) * 18ms); }
+	.filter__grid .cell[hidden] { display: none; }
+	@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+	/* ---- 02 title cards ---- */
+	.card { position: relative; margin-bottom: 0.7rem; }
+	.card img { width: 100%; aspect-ratio: 21 / 8; object-fit: cover; display: block; filter: brightness(0.5); }
+	.card__txt { position: absolute; inset: auto 0 0 0; padding: clamp(1rem, 3vw, 2rem); }
+	.card__txt h3 { margin: 0; font-size: clamp(1.6rem, 5vw, 3.4rem); line-height: 1; letter-spacing: var(--track); text-transform: uppercase; }
+	.card__txt p { margin: 0.3rem 0 0; font-size: var(--fs-small); opacity: 0.75; text-transform: none; letter-spacing: 0; }
+	.card__n { position: absolute; right: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vw, 2rem); font-size: var(--fs-small); opacity: 0.6; }
+	.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; margin-bottom: 2rem; }
+
+	/* ---- 03 mosaic ---- */
+	.band2 { font-size: clamp(1.1rem, 2.6vw, 1.7rem); text-transform: uppercase; letter-spacing: var(--track); margin: 1.6rem 0 0.8rem; padding-bottom: 0.6rem; border-bottom: 1px solid rgba(255,255,255,0.25); }
+	.band2 small { font-size: 0.6em; opacity: 0.5; }
+	.mosaic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; }
+	.mosaic .is-big { grid-column: span 2; grid-row: span 2; }
+	.mosaic .is-big img { aspect-ratio: 16 / 11; height: 100%; }
+
+	/* ---- 04 rails ---- */
+	.rail { display: flex; gap: 0.7rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 1rem; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scrollbar-width: thin; }
+	.rail .cell { flex: 0 0 auto; width: min(26rem, 72vw); scroll-snap-align: start; }
+
+	@media (max-width: 700px) {
+		.filter__grid, .mosaic { grid-template-columns: repeat(2, 1fr); }
+		.grid2 { grid-template-columns: 1fr; }
+	}
+</style>
+
+<script>
+	const box = document.querySelector('[data-filter]');
+	if (box) {
+		const pills = [...box.querySelectorAll('[data-f]')];
+		const cells = [...box.querySelectorAll('.cell')];
+
+		pills.forEach((p) =>
+			p.addEventListener('click', () => {
+				pills.forEach((x) => x.classList.toggle('is-on', x === p));
+				const want = p.dataset.f;
+				let shown = 0;
+				cells.forEach((c) => {
+					const on = want === 'all' || c.dataset.group === want;
+					c.hidden = !on;
+					// renumber so the stagger always runs from the top left
+					if (on) c.style.setProperty('--i', String(shown++));
+				});
+			})
+		);
+	}
+</script>

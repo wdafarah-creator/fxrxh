@@ -8,6 +8,10 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
 	site: 'https://www.fxrxh.com',
 	integrations: [
-		sitemap(),
+		// The throwaway comparison pages are noindex; keep them out of the
+		// sitemap too, so nothing points a crawler at them in the first place.
+		sitemap({
+			filter: (page) => !/\/(art-layouts|hover-options|list-options|home-layouts)\/?$/.test(page),
+		}),
 	],
 });
