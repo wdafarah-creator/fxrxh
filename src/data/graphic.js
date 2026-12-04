@@ -82,7 +82,7 @@ export const graphicProjects = [
 		// does — so it runs full width rather than sharing a row.
 		images: [
 			{ file: 'logo-variations.png', caption: 'Roundel \u2014 stacked and single line' },
-			{ file: 'stickers.png', caption: 'Sticker set' },
+			{ file: 'stickers-mockup.jpg', caption: 'Sticker sheet \u2014 kiss-cut on oxblood stock' },
 			// A menu nobody can read is not a menu, so it keeps its own row.
 			{ file: 'menu.jpg', caption: 'Menu', mockup: true },
 		],
