@@ -8,6 +8,18 @@ import { graphicProjects } from './graphic.js';
 // Portrait clips are derived from w/h and shown contained on black so the
 // vertical composition survives; landscape clips fill the screen.
 
+// Clips that came out of a camera. Everything else was made.
+const CAMERA = new Set([
+	'beach-event',
+	'high-grade-club',
+	'inkdentidad',
+	'fjaka',
+	'seawolf',
+	'london',
+	'afternoon-tunes',
+	'noviciado',
+]);
+
 export const LABELS = {
 	ai: 'AI-generated',
 	shot: 'Shot on Sony A7 III',
@@ -74,7 +86,23 @@ export const artDirection = [
 	{ slug: 'ai-art-10', title: 'Intoxicated Runway', label: LABELS.ai, w: 1660, h: 1244, dur: '0:06', src: `${WORK}/ai art 10 .mp4` },
 	{ slug: 'ai-art-11', title: 'Reflective Runway', label: LABELS.ai, w: 1660, h: 1244, dur: '0:06', src: `${WORK}/ai art 11.mp4` },
 	{ slug: 'ai-art-12', title: 'Open Your Mouth', label: LABELS.ai, w: 1920, h: 1080, dur: '0:10', src: `${WORK}/ai art 12.mp4` },
-].map((item) => ({ ...item, portrait: item.h > item.w }));
+].map((item) => ({ ...item, portrait: item.h > item.w, group: CAMERA.has(item.slug) ? 'camera' : 'made' }));
+
+// The two halves of the section: what was pointed at something real and
+// cut, and what was made from nothing. Listed by slug rather than sniffed
+// out of the label, because the labels carry client names too.
+export const groups = [
+	{
+		id: 'camera',
+		title: 'Shot & edited',
+		note: 'Events, brands and places, on a Sony A7 III',
+	},
+	{
+		id: 'made',
+		title: 'Visuals & AI',
+		note: 'Motion design, creative coding and AI-generated film',
+	},
+];
 
 export const sections = [
 	{

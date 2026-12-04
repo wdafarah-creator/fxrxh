@@ -585,14 +585,17 @@ body.has-fog .bar-scrim {
 	line-height: 0.92;
 	letter-spacing: -0.035em;
 	text-transform: uppercase;
-	color: #fff;
+	color: rgba(255, 255, 255, 0.78);
 	text-shadow: 0 2px 20px rgba(0, 0, 0, 0.6);
 	transition: color 0.45s var(--ease-smooth);
 }
 
+/* Held back a touch at rest so there is somewhere to go; the lift to full
+   white is the hover, alongside the decode. Pink read as a different
+   brand to the one the rest of the site is now in. */
 .door:hover .door__title,
 .door:focus-visible .door__title {
-	color: var(--hot);
+	color: #fff;
 }
 
 .door__meta {
@@ -3155,11 +3158,64 @@ body.has-fog .page-bar {
 
 .sheet {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+	/* Two up. Four across a wide screen pushed every clip so small that the
+	   footage stopped being readable as footage. */
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: clamp(1rem, 2.5vw, 2rem);
-	padding: calc(var(--pad) * 3) var(--pad) clamp(3rem, 8vw, 6rem);
-	max-width: 100rem;
+	padding: 0 var(--pad) clamp(2.5rem, 6vw, 4.5rem);
+	max-width: 88rem;
 	margin: 0 auto;
+}
+
+@media (max-width: 700px) {
+	.sheet {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* ---- the two halves of the section ------------------------------- */
+
+.band:first-of-type {
+	padding-top: calc(var(--pad) * 3);
+}
+
+.band__head {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: baseline;
+	gap: 0.2rem 1rem;
+	max-width: 88rem;
+	margin: 0 auto;
+	padding: 0 var(--pad);
+	margin-bottom: clamp(1rem, 2.5vw, 1.8rem);
+	padding-bottom: 0.9rem;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.band__head h2 {
+	margin: 0;
+	font-size: clamp(1.1rem, 2.6vw, 1.7rem);
+	line-height: 1.1;
+	letter-spacing: var(--track);
+	text-transform: uppercase;
+}
+
+.band__head p {
+	grid-column: 1;
+	margin: 0;
+	font-size: var(--fs-small);
+	letter-spacing: 0;
+	text-transform: none;
+	opacity: 0.55;
+}
+
+.band__n {
+	grid-row: 1;
+	grid-column: 2;
+	font-size: var(--fs-small);
+	letter-spacing: var(--track-small);
+	opacity: 0.45;
+	font-variant-numeric: tabular-nums;
 }
 
 .sheet__cell {

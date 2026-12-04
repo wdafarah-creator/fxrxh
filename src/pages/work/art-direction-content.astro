@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
-import { artDirection } from '../../data/work.js';
+import { artDirection, groups } from '../../data/work.js';
 ---
 
 <Base
@@ -12,44 +12,63 @@ import { artDirection } from '../../data/work.js';
 	<h1 class="sr-only">Art direction &amp; content — video, motion and AI-generated work</h1>
 	<Nav back="/work" next="/work/graphic-design" nextLabel="Graphic Design" />
 
-	<div class="sheet">
-		{
-			artDirection.map((item, i) => (
-				<figure class={`sheet__cell${item.portrait ? ' is-portrait' : ''}`}>
-					<button
-						class="sheet__open"
-						type="button"
-						data-open={`/video/work/${item.slug}.mp4`}
-						data-caption={item.title}
-						data-label={item.label}
-						data-dur={item.dur}
-						data-index={`${String(i + 1).padStart(2, '0')} / ${String(artDirection.length).padStart(2, '0')}`}
-						data-sound={item.sound ? 'yes' : 'no'}
-						aria-label={`Play ${item.title} full screen`}
-					/>
-					<video
-						class="sheet__video"
-						data-src={`/video/work/${item.slug}.mp4`}
-						poster={`/video/work/posters/${item.slug}.jpg`}
-						width={item.w}
-						height={item.h}
-						muted
-						loop
-						playsinline
-						disablepictureinpicture
-						controlslist="nodownload noplaybackrate noremoteplayback"
-						preload="none"
-					/>
-					<figcaption>
-						<span class="sheet__n">{String(i + 1).padStart(2, '0')}</span>
-						<span class="sheet__t">{item.title}</span>
-						<span class="sheet__d">{item.dur}</span>
-						<span class="sheet__l">{item.label}</span>
-					</figcaption>
-				</figure>
-			))
-		}
-	</div>
+	{
+		groups.map((g) => {
+			const items = artDirection.filter((item) => item.group === g.id);
+			return (
+				<section class="band">
+					<header class="band__head">
+						<h2>{g.title}</h2>
+						<p>{g.note}</p>
+						<span class="band__n">{items.length}</span>
+					</header>
+
+					<div class="sheet">
+						{items.map((item) => {
+							// Numbered across the whole section, not per band, so a
+							// clip's number is the same here as in the player.
+							const i = artDirection.indexOf(item);
+							return (
+								<figure class={`sheet__cell${item.portrait ? ' is-portrait' : ''}`}>
+									<button
+										class="sheet__open"
+										type="button"
+										data-open={`/video/work/${item.slug}.mp4`}
+										data-caption={item.title}
+										data-label={item.label}
+										data-dur={item.dur}
+										data-index={`${String(i + 1).padStart(2, '0')} / ${String(artDirection.length).padStart(2, '0')}`}
+										data-sound={item.sound ? 'yes' : 'no'}
+										aria-label={`Play ${item.title} full screen`}
+									/>
+									<video
+										class="sheet__video"
+										data-src={`/video/work/${item.slug}.mp4`}
+										poster={`/video/work/posters/${item.slug}.jpg`}
+										width={item.w}
+										height={item.h}
+										muted
+										loop
+										playsinline
+										disablepictureinpicture
+										controlslist="nodownload noplaybackrate noremoteplayback"
+										preload="none"
+									/>
+									<figcaption>
+										<span class="sheet__n">{String(i + 1).padStart(2, '0')}</span>
+										<span class="sheet__t">{item.title}</span>
+										<span class="sheet__d">{item.dur}</span>
+										<span class="sheet__l">{item.label}</span>
+									</figcaption>
+								</figure>
+							);
+						})}
+					</div>
+				</section>
+			);
+		})
+	}
+
 	<Footer
 		next={{ href: '/work/graphic-design', title: 'Graphic Design', scope: 'Branding, illustration and poster design' }}
 		indexHref="/work"
