@@ -72,28 +72,19 @@ export const graphicProjects = [
 		logo: { file: 'logo.png', caption: 'Logotype' },
 		coverBg: '#8ba9f2',
 		blurb:
-			'Identity for a cookie shop: a hand-drawn wordmark, a roundel that works as a ' +
-			'shop sign, and a set of highlight covers for the feed.',
+			'Identity for a cookie shop run as a minor religion \u2014 a hand-drawn wordmark, ' +
+			'a roundel for the sign, and a sticker set of hooded figures, holy cookies and a ' +
+			'crumbed realm to enter.',
 		// master: SIDEWORK/highgradexseawold/SHORT VIDS/crumbcultvideo.mp4
 		video: { file: 'crumb-cult-reel', portrait: true, caption: 'Short reel \u2014 trial edit' },
-		// Laid out as boards rather than a column. Each row puts related
-		// pieces beside each other, so the identity reads as one set instead
-		// of as a scroll of separate images.
+		// Four pieces, each at its own size. The sticker sheet is the work
+		// here — the illustration carries the idea further than the wordmark
+		// does — so it runs full width rather than sharing a row.
 		images: [
-			{ file: 'storefront.jpg', caption: 'Shopfront signage' },
-			{
-				grid: ['logo-variations.png', 'stickers.png'],
-				cols: 2,
-				caption: 'Marks and sticker set',
-			},
-			// On its own and at size: in a shared row it came out too small to
-			// read, and a menu nobody can read is not a menu.
+			{ file: 'logo-variations.png', caption: 'Roundel \u2014 stacked and single line' },
+			{ file: 'stickers.png', caption: 'Sticker set' },
+			// A menu nobody can read is not a menu, so it keeps its own row.
 			{ file: 'menu.jpg', caption: 'Menu', mockup: true },
-			{
-				grid: ['sticker-cookie.png', 'sticker-feedback.png'],
-				cols: 2,
-				caption: 'Instagram highlight covers',
-			},
 		],
 	},
 
