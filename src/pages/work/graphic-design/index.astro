@@ -52,3 +52,34 @@ const soften = (scope) =>
 		kicker="Next section"
 	/>
 </Base>
+
+<script>
+	import { scrambleText } from '../../../scripts/scramble.js';
+
+	// The rows decode the way the FXRXH mark does — same glyphs, same tick.
+	// Pointer only: on touch there is no hover to answer, and a title that
+	// churns under a thumb is just a title you cannot read.
+	const fine = matchMedia('(hover: hover) and (pointer: fine)');
+	const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+	if (fine.matches && !calm.matches) {
+		document.querySelectorAll('.row').forEach((row) => {
+			const title = row.querySelector('.row__title');
+			if (!title) return;
+
+			let stop = null;
+
+			row.addEventListener('pointerenter', () => {
+				if (stop) stop();
+				stop = scrambleText(title);
+			});
+
+			// Leaving mid-run puts the word back rather than freezing it
+			// half-decoded.
+			row.addEventListener('pointerleave', () => {
+				if (stop) stop();
+				stop = null;
+			});
+		});
+	}
+</script>
