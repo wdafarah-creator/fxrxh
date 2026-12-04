@@ -3645,16 +3645,16 @@ body.has-fog .page-bar {
 	pointer-events: none;
 	opacity: 0;
 	transition: opacity 0.15s var(--ease-smooth);
+	/* Inverted against whatever is under it: white over the black pages,
+	   dark over the cream ones. A fixed colour is invisible somewhere. */
+	mix-blend-mode: difference;
 }
 
 html.cursor-on .cur {
 	opacity: 1;
 }
 
-/* One coloured dot. It used to be a white dot blended with `difference`
-   so it inverted against whatever was under it; colour has to give that
-   up, because difference would turn violet into its opposite over the
-   cream pages. */
+/* One dot, drawn white and inverted by the blend above. */
 .cur__dot {
 	position: absolute;
 	top: 0;
@@ -3665,7 +3665,7 @@ html.cursor-on .cur {
 	/* drawn from its own centre, so the transform is the pointer itself */
 	margin: -6.5px 0 0 -6.5px;
 	border-radius: 999px;
-	background: var(--violet);
+	background: #fff;
 	will-change: transform;
 	transition:
 		width 0.18s var(--ease-smooth),
@@ -3681,12 +3681,12 @@ html.cursor-live .cur__dot {
 	margin: -13px 0 0 -13px;
 }
 
-/* over a mockup it tightens and warms, because there it means grip */
+/* over a mockup it tightens, because there it means grip. Size only:
+   under `difference` a colour is not itself, so it cannot carry meaning. */
 html.cursor-drag .cur__dot {
 	width: 16px;
 	height: 16px;
 	margin: -8px 0 0 -8px;
-	background: var(--hot);
 }
 
 /* pressed */
