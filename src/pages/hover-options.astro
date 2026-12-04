@@ -1,0 +1,393 @@
+---
+// Scratch page — hover ideas that are about behaviour rather than colour.
+// Each one plays itself on a loop so nothing has to be hunted for, with a
+// live list underneath for feel. Delete once a direction is picked.
+import Base from '../layouts/Base.astro';
+
+const WORD = 'Crumb Cult';
+
+const ideas = [
+	{
+		id: 'scramble',
+		name: 'Scramble',
+		note: 'The letters cycle and resolve — the same move the FXRXH mark already makes when it swaps to FARAH. The one idea here the site already speaks.',
+	},
+	{
+		id: 'knockout',
+		name: 'Knockout',
+		note: 'A block sweeps across the row and the word reverses out of it. Graphic, and it marks the whole row rather than just the text.',
+	},
+	{
+		id: 'swap',
+		name: 'Swap',
+		note: 'The word slides up out of its line and an identical one rises into its place. Nothing changes except that it moved.',
+	},
+	{
+		id: 'open',
+		name: 'Open',
+		note: 'The letters space apart and the word drifts off its margin. Purely typographic — no colour, no block, no motion graphics.',
+	},
+	{
+		id: 'rule',
+		name: 'Rule',
+		note: 'A line draws itself under the word, left to right, and the title lifts to white as it goes.',
+	},
+];
+
+const rows = ['Al-Doulab', 'Crumb Cult', 'Dear A, cookies', 'Goosebumps Garden'];
+---
+
+<Base title="Hover ideas" description="Scratch page." bodyClass="page">
+	<div class="wrap">
+		<header class="head">
+			<h1>Hover, five ways</h1>
+			<p>
+				Each one is playing itself on a loop, so you do not have to find it. None of
+				them is about colour — they are about what the row <em>does</em>. The live
+				list at the bottom is for feel.
+			</p>
+		</header>
+
+		{
+			ideas.map((idea, i) => (
+				<section class="idea">
+					<header class="idea__head">
+						<span class="idea__num">{String(i + 1).padStart(2, '0')}</span>
+						<h2>{idea.name}</h2>
+						<p>{idea.note}</p>
+					</header>
+
+					<div class={`stage st-${idea.id}`} data-auto>
+						<span class="demo" data-word={WORD}>
+							<span class="demo__txt">{WORD}</span>
+							<span class="demo__ghost" aria-hidden="true">{WORD}</span>
+						</span>
+					</div>
+				</section>
+			))
+		}
+
+		<section class="idea">
+			<header class="idea__head">
+				<span class="idea__num">—</span>
+				<h2>Live</h2>
+				<p>Pick one and run the cursor down the list.</p>
+			</header>
+
+			<div class="switch">
+				{ideas.map((idea) => (
+					<button class="opt" type="button" data-set={idea.id}>{idea.name}</button>
+				))}
+			</div>
+
+			<ul class="list">
+				{rows.map((r) => (
+					<li>
+						<a class="link" href="#0" data-word={r}>
+							<span class="demo__txt">{r}</span>
+							<span class="demo__ghost" aria-hidden="true">{r}</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</section>
+	</div>
+</Base>
+
+<style>
+	.wrap { padding: calc(var(--pad) * 1.2) var(--pad) var(--pad); }
+
+	.head { max-width: 44rem; margin-bottom: clamp(2rem, 5vw, 3rem); }
+
+	.head h1 {
+		font-size: clamp(1.8rem, 5vw, 3.2rem);
+		text-transform: uppercase;
+		letter-spacing: var(--track);
+		margin: 0 0 0.6rem;
+	}
+
+	.head p,
+	.idea__head p {
+		font-size: var(--fs-small);
+		line-height: 1.6;
+		opacity: 0.7;
+		margin: 0;
+		text-transform: none;
+		letter-spacing: 0;
+		max-width: 38rem;
+	}
+
+	.idea { margin-block: clamp(2rem, 5vw, 3.4rem); }
+
+	.idea__head {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 0.3rem clamp(0.8rem, 2vw, 1.5rem);
+		align-items: baseline;
+		margin-bottom: 0.9rem;
+	}
+
+	.idea__num { font-size: var(--fs-small); color: var(--violet); }
+
+	.idea__head h2 {
+		margin: 0;
+		font-size: 1rem;
+		text-transform: uppercase;
+		letter-spacing: var(--track-small);
+	}
+
+	.idea__head p { grid-column: 2; }
+
+	/* The stage is a row, so each idea is judged at the size it would run. */
+	.stage {
+		position: relative;
+		overflow: hidden;
+		background: #0a0a0a;
+		padding: clamp(0.8rem, 2.4vw, 1.4rem) clamp(1rem, 3vw, 1.8rem);
+		border-top: 1px solid rgba(255, 255, 255, 0.14);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+	}
+
+	.demo,
+	.link {
+		position: relative;
+		display: inline-block;
+		font-size: clamp(1.2rem, 3.2vw, 2.3rem);
+		line-height: 1.15;
+		text-transform: uppercase;
+		letter-spacing: var(--track);
+		color: rgba(255, 255, 255, 0.86);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.demo__txt { display: inline-block; }
+
+	/* The second copy only matters to Swap; everywhere else it is hidden. */
+	.demo__ghost {
+		position: absolute;
+		left: 0;
+		top: 0;
+		display: inline-block;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	/* ---- 01 Scramble ------------------------------------------------ */
+	/* All in the script — the glyphs are swapped character by character. */
+
+	/* ---- 02 Knockout ------------------------------------------------ */
+	.st-knockout .demo::before,
+	:global(html.hv-knockout) .link::before {
+		content: '';
+		position: absolute;
+		inset: -0.22em -0.45em;
+		background: #fff;
+		transform: scaleX(0);
+		transform-origin: left center;
+		transition: transform 0.42s var(--ease-smooth);
+		z-index: -1;
+	}
+
+	.st-knockout.is-on .demo::before,
+	:global(html.hv-knockout) .link:hover::before {
+		transform: scaleX(1);
+	}
+
+	.st-knockout.is-on .demo__txt,
+	:global(html.hv-knockout) .link:hover .demo__txt {
+		color: #0a0a0a;
+		transition: color 0.2s var(--ease-smooth) 0.14s;
+	}
+
+	.st-knockout .demo,
+	:global(html.hv-knockout) .link { isolation: isolate; }
+
+	/* ---- 03 Swap ---------------------------------------------------- */
+	.st-swap .demo,
+	:global(html.hv-swap) .link {
+		overflow: hidden;
+		vertical-align: bottom;
+	}
+
+	.st-swap .demo__txt,
+	.st-swap .demo__ghost,
+	:global(html.hv-swap) .link .demo__txt,
+	:global(html.hv-swap) .link .demo__ghost {
+		transition:
+			transform 0.42s var(--ease-smooth),
+			opacity 0.42s var(--ease-smooth);
+	}
+
+	.st-swap .demo__ghost,
+	:global(html.hv-swap) .link .demo__ghost {
+		opacity: 1;
+		transform: translateY(100%);
+		color: #fff;
+	}
+
+	.st-swap.is-on .demo__txt,
+	:global(html.hv-swap) .link:hover .demo__txt {
+		transform: translateY(-100%);
+	}
+
+	.st-swap.is-on .demo__ghost,
+	:global(html.hv-swap) .link:hover .demo__ghost {
+		transform: translateY(0);
+	}
+
+	/* ---- 04 Open ---------------------------------------------------- */
+	.st-open .demo__txt,
+	:global(html.hv-open) .link .demo__txt {
+		transition:
+			letter-spacing 0.5s var(--ease-smooth),
+			transform 0.5s var(--ease-smooth),
+			color 0.4s var(--ease-smooth);
+	}
+
+	.st-open.is-on .demo__txt,
+	:global(html.hv-open) .link:hover .demo__txt {
+		letter-spacing: 0.22em;
+		transform: translateX(0.6rem);
+		color: #fff;
+	}
+
+	/* ---- 05 Rule ---------------------------------------------------- */
+	.st-rule .demo::after,
+	:global(html.hv-rule) .link::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: -0.12em;
+		height: 1px;
+		background: currentColor;
+		transform: scaleX(0);
+		transform-origin: left center;
+		transition: transform 0.45s var(--ease-smooth);
+	}
+
+	.st-rule.is-on .demo::after,
+	:global(html.hv-rule) .link:hover::after {
+		transform: scaleX(1);
+	}
+
+	.st-rule .demo__txt,
+	:global(html.hv-rule) .link .demo__txt {
+		transition: color 0.4s var(--ease-smooth);
+	}
+
+	.st-rule.is-on .demo__txt,
+	:global(html.hv-rule) .link:hover .demo__txt { color: #fff; }
+
+	/* ---- live list --------------------------------------------------- */
+	.switch { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.2rem; }
+
+	.opt {
+		background: transparent;
+		border: 1px solid rgba(255, 255, 255, 0.25);
+		color: inherit;
+		font: inherit;
+		font-size: 0.8rem;
+		letter-spacing: var(--track-small);
+		padding: 0.5rem 0.8rem;
+		cursor: pointer;
+	}
+
+	.opt.is-on { border-color: #fff; background: rgba(255, 255, 255, 0.12); }
+
+	.list { list-style: none; margin: 0; padding: 0; }
+
+	.list li {
+		border-top: 1px solid rgba(255, 255, 255, 0.12);
+		padding-block: 0.4rem;
+	}
+
+	.list li:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+
+	@media (prefers-reduced-motion: reduce) {
+		.stage .demo__txt,
+		.stage .demo__ghost,
+		.stage .demo::before,
+		.stage .demo::after { transition: none; }
+	}
+</style>
+
+<script>
+	// ---- 01 Scramble: swap glyphs, then settle ------------------------
+	const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+	const scramble = (el, done) => {
+		const final = el.dataset.word.toUpperCase();
+		const chars = [...final];
+		const started = performance.now();
+		const RUN = 520;
+
+		const tick = () => {
+			const t = (performance.now() - started) / RUN;
+			if (t >= 1) {
+				el.querySelector('.demo__txt').textContent = final;
+				return done && done();
+			}
+			// Letters settle left to right, so the word reads as it resolves.
+			const settled = Math.floor(t * chars.length * 1.35);
+			el.querySelector('.demo__txt').textContent = chars
+				.map((c, i) => {
+					if (i < settled || c === ' ' || c === ',' || c === '-') return c;
+					return GLYPHS[(Math.random() * GLYPHS.length) | 0];
+				})
+				.join('');
+			requestAnimationFrame(tick);
+		};
+		tick();
+	};
+
+	// ---- the loops ----------------------------------------------------
+	const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+	document.querySelectorAll('[data-auto]').forEach((stage, i) => {
+		const isScramble = stage.classList.contains('st-scramble');
+		const demo = stage.querySelector('.demo');
+
+		// Staggered so the page is not five things pulsing in lockstep.
+		const offset = i * 420;
+
+		const run = () => {
+			if (isScramble) {
+				scramble(demo);
+			} else {
+				stage.classList.add('is-on');
+				setTimeout(() => stage.classList.remove('is-on'), 1500);
+			}
+		};
+
+		if (calm.matches) return;
+		setTimeout(() => {
+			run();
+			setInterval(run, 3000);
+		}, offset);
+	});
+
+	// ---- live list ----------------------------------------------------
+	const CLASSES = ['hv-scramble', 'hv-knockout', 'hv-swap', 'hv-open', 'hv-rule'];
+	const buttons = [...document.querySelectorAll('[data-set]')];
+	const links = [...document.querySelectorAll('.link')];
+	let mode = 'scramble';
+
+	const apply = (id) => {
+		mode = id;
+		document.documentElement.classList.remove(...CLASSES);
+		document.documentElement.classList.add(`hv-${id}`);
+		buttons.forEach((b) => b.classList.toggle('is-on', b.dataset.set === id));
+	};
+
+	buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.set)));
+
+	links.forEach((link) => {
+		link.addEventListener('pointerenter', () => {
+			if (mode === 'scramble' && !calm.matches) scramble(link);
+		});
+	});
+
+	apply('scramble');
+</script>

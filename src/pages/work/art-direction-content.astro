@@ -12,11 +12,21 @@ import { artDirection, groups } from '../../data/work.js';
 	<h1 class="sr-only">Art direction &amp; content — video, motion and AI-generated work</h1>
 	<Nav back="/work" next="/work/graphic-design" nextLabel="Graphic Design" />
 
+	{/* Which half you are in, and a way to get to the other one. */}
+	<nav class="bandnav" aria-label="Sections">
+		{groups.map((g, i) => (
+			<a class={`bandnav__item${i === 0 ? ' is-on' : ''}`} href={`#${g.id}`} data-jump={g.id}>
+				<span class="bandnav__t">{g.title}</span>
+				<span class="bandnav__n">{artDirection.filter((x) => x.group === g.id).length}</span>
+			</a>
+		))}
+	</nav>
+
 	{
 		groups.map((g) => {
 			const items = artDirection.filter((item) => item.group === g.id);
 			return (
-				<section class="band">
+				<section class="band" id={g.id}>
 					<header class="band__head">
 						<h2>{g.title}</h2>
 						<p>{g.note}</p>
@@ -201,7 +211,12 @@ import { artDirection, groups } from '../../data/work.js';
 		prog.style.transform = 'scaleX(0)';
 		player.muted = !(wantSound && c.sound === 'yes');
 		showSound();
-		if (!box.open) box.showModal();
+		if (!box.open) {
+			box.showModal();
+			// A dialog paints above every z-index, so the custom cursor cannot
+			// reach it. Hand the pointer back while the player is up.
+			document.documentElement.classList.add('lb-open');
+		}
 		player.play().catch(() => {
 			player.muted = true;
 			showSound();
@@ -210,6 +225,7 @@ import { artDirection, groups } from '../../data/work.js';
 	};
 
 	const close = () => {
+		document.documentElement.classList.remove('lb-open');
 		player.pause();
 		player.muted = true;
 		player.removeAttribute('src');
@@ -259,4 +275,47 @@ import { artDirection, groups } from '../../data/work.js';
 		if (e.key === 'ArrowLeft') { e.preventDefault(); open(at - 1); }
 		if (e.key === ' ') { e.preventDefault(); box.querySelector('[data-tap]').click(); }
 	});
+</script>
+
+<script>
+	import { scrambleText } from '../../scripts/scramble.js';
+
+	const nav = document.querySelector('.bandnav');
+	if (nav) {
+		const items = [...nav.querySelectorAll('[data-jump]')];
+		const bands = items
+			.map((a) => document.getElementById(a.dataset.jump))
+			.filter(Boolean);
+
+		// Whichever band owns the middle of the screen is the one you are in.
+		const mark = (id) =>
+			items.forEach((a) => a.classList.toggle('is-on', a.dataset.jump === id));
+
+		const spy = new IntersectionObserver(
+			(entries) => {
+				const seen = entries.filter((e) => e.isIntersecting);
+				if (seen.length) mark(seen[seen.length - 1].target.id);
+			},
+			{ rootMargin: '-45% 0px -45% 0px' }
+		);
+		bands.forEach((b) => spy.observe(b));
+
+		const fine = matchMedia('(hover: hover) and (pointer: fine)');
+		const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+		if (fine.matches && !calm.matches) {
+			items.forEach((a) => {
+				const t = a.querySelector('.bandnav__t');
+				let stop = null;
+				a.addEventListener('pointerenter', () => {
+					if (stop) stop();
+					stop = scrambleText(t);
+				});
+				a.addEventListener('pointerleave', () => {
+					if (stop) stop();
+					stop = null;
+				});
+			});
+		}
+	}
 </script>

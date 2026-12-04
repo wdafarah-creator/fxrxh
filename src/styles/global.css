@@ -1207,12 +1207,12 @@ html.menu-open {
 
 .index-list .row:hover,
 .index-list .row:focus-visible {
-	color: var(--violet);
+	color: #fff;
 }
 
 .index-list .row:hover .row__dots,
 .index-list .row:focus-visible .row__dots {
-	border-bottom-color: var(--violet);
+	border-bottom-color: rgba(255, 255, 255, 0.5);
 }
 
 /* Narrow: the scope drops under its title rather than fighting it for the
@@ -3175,8 +3175,61 @@ body.has-fog .page-bar {
 
 /* ---- the two halves of the section ------------------------------- */
 
-.band:first-of-type {
-	padding-top: calc(var(--pad) * 3);
+/* Sticky, so you always know which half you are in and can cross to the
+   other without scrolling back. */
+.bandnav {
+	position: sticky;
+	top: 0;
+	z-index: 30;
+	display: flex;
+	gap: 0.4rem;
+	max-width: 88rem;
+	margin: 0 auto;
+	padding: calc(var(--pad) * 2.4) var(--pad) 0.9rem;
+	background: linear-gradient(#000 62%, rgba(0, 0, 0, 0));
+}
+
+.bandnav__item {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.5rem;
+	padding: 0.55rem 0.9rem;
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	border-radius: 999px;
+	font-size: var(--fs-small);
+	letter-spacing: var(--track-small);
+	color: rgba(255, 255, 255, 0.7);
+	text-decoration: none;
+	white-space: nowrap;
+	transition:
+		color 0.25s var(--ease-smooth),
+		border-color 0.25s var(--ease-smooth),
+		background-color 0.25s var(--ease-smooth);
+}
+
+.bandnav__item:hover {
+	color: #fff;
+	border-color: rgba(255, 255, 255, 0.55);
+}
+
+.bandnav__item.is-on {
+	background: #fff;
+	border-color: #fff;
+	color: #000;
+}
+
+.bandnav__n {
+	font-variant-numeric: tabular-nums;
+	opacity: 0.55;
+}
+
+.band {
+	/* clears the sticky bar when jumped to */
+	scroll-margin-top: 4.5rem;
+}
+
+.band + .band {
+	margin-top: clamp(2rem, 6vw, 4.5rem);
 }
 
 .band__head {
@@ -3188,14 +3241,14 @@ body.has-fog .page-bar {
 	margin: 0 auto;
 	padding: 0 var(--pad);
 	margin-bottom: clamp(1rem, 2.5vw, 1.8rem);
-	padding-bottom: 0.9rem;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+	padding-bottom: 1rem;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .band__head h2 {
 	margin: 0;
-	font-size: clamp(1.1rem, 2.6vw, 1.7rem);
-	line-height: 1.1;
+	font-size: clamp(1.5rem, 4.2vw, 3rem);
+	line-height: 1;
 	letter-spacing: var(--track);
 	text-transform: uppercase;
 }
@@ -3553,34 +3606,61 @@ body.has-fog .page-bar {
 
 /* --- stepping and closing ----------------------------------------------- */
 
+/* A <dialog> is painted in the browser's top layer, above every z-index
+   on the page — the custom cursor included. So inside the player the
+   native pointer comes back, and the controls are always visible rather
+   than appearing on hover: there is nothing to hover with when you cannot
+   see where you are. */
+html.lb-open.has-cursor,
+html.lb-open.has-cursor * {
+	cursor: auto;
+}
+
+html.lb-open .lb__step,
+html.lb-open .lb__close,
+html.lb-open .lb__tap {
+	cursor: pointer;
+}
+
+html.lb-open .cur {
+	opacity: 0;
+}
+
 .lb__step,
 .lb__close {
 	position: absolute;
 	z-index: 4;
 	display: grid;
 	place-items: center;
-	width: 3rem;
-	height: 3rem;
+	width: 3.4rem;
+	height: 3.4rem;
 	padding: 0;
 	border: 0;
-	background: none;
+	border-radius: 999px;
+	/* A plate, so the arrows read on a bright frame as well as a dark one. */
+	background: rgba(0, 0, 0, 0.45);
+	backdrop-filter: blur(6px);
+	color: #fff;
 	cursor: pointer;
-	opacity: 0;
+	opacity: 0.8;
 	pointer-events: auto;
-	transition: opacity 0.3s var(--ease-smooth);
-}
-
-.lb:hover .lb__step,
-.lb:hover .lb__close,
-.lb__step:focus-visible,
-.lb__close:focus-visible {
-	opacity: 0.75;
+	transition:
+		opacity 0.3s var(--ease-smooth),
+		background-color 0.3s var(--ease-smooth),
+		transform 0.3s var(--ease-smooth);
 }
 
 .lb__step:hover,
-.lb__close:hover {
+.lb__close:hover,
+.lb__step:focus-visible,
+.lb__close:focus-visible {
 	opacity: 1;
+	background: rgba(0, 0, 0, 0.72);
+	transform: scale(1.06);
 }
+
+.lb__step--prev:hover { transform: translate(0, -50%) scale(1.06); }
+.lb__step--next:hover { transform: translate(0, -50%) scale(1.06); }
 
 .lb__step--prev { left: clamp(0.2rem, 1.5vw, 1rem); top: 50%; translate: 0 -50%; }
 .lb__step--next { right: clamp(0.2rem, 1.5vw, 1rem); top: 50%; translate: 0 -50%; }
@@ -3588,8 +3668,8 @@ body.has-fog .page-bar {
 
 .lb__step svg,
 .lb__close svg {
-	width: 0.9rem;
-	height: 0.9rem;
+	width: 1.15rem;
+	height: 1.15rem;
 	fill: none;
 	stroke: currentColor;
 	stroke-width: 1.6;
@@ -3597,18 +3677,7 @@ body.has-fog .page-bar {
 	display: block;
 }
 
-/* paused reads as a held frame, so the hud stays up */
-.lb.is-paused .lb__step,
-.lb.is-paused .lb__close {
-	opacity: 0.75;
-}
 
-@media (hover: none) {
-	.lb__step,
-	.lb__close {
-		opacity: 0.75;
-	}
-}
 
 /* ------------------------------------------------------------------ */
 /* Touch targets                                                       */

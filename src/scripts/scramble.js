@@ -34,6 +34,11 @@ export function scrambleText(el, { tick = TICK, duration = SCRAMBLE } = {}) {
 	if (width) {
 		el.style.display = 'inline-block';
 		el.style.width = `${width}px`;
+		// Random glyphs are wider than the letters they stand in for, so
+		// without this the word breaks onto a second line mid-decode and the
+		// row jumps. The box is already pinned, so clip rather than wrap.
+		el.style.whiteSpace = 'nowrap';
+		el.style.overflow = 'hidden';
 	}
 
 	const started = performance.now();
@@ -44,6 +49,8 @@ export function scrambleText(el, { tick = TICK, duration = SCRAMBLE } = {}) {
 		el.textContent = original;
 		el.style.width = '';
 		el.style.display = '';
+		el.style.whiteSpace = '';
+		el.style.overflow = '';
 	};
 
 	const step = () => {
