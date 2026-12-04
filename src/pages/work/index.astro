@@ -53,30 +53,3 @@ import { sections } from '../../data/work.js';
 		}
 	</div>
 </Base>
-
-<script>
-	import { scrambleText } from '../../scripts/scramble.js';
-
-	// The two doors decode the way the mark and the work index do.
-	const fine = matchMedia('(hover: hover) and (pointer: fine)');
-	const calm = matchMedia('(prefers-reduced-motion: reduce)');
-
-	if (fine.matches && !calm.matches) {
-		document.querySelectorAll('.door').forEach((door) => {
-			const title = door.querySelector('.door__title');
-			if (!title) return;
-
-			let stop = null;
-
-			door.addEventListener('pointerenter', () => {
-				if (stop) stop();
-				stop = scrambleText(title);
-			});
-
-			door.addEventListener('pointerleave', () => {
-				if (stop) stop();
-				stop = null;
-			});
-		});
-	}
-</script>
