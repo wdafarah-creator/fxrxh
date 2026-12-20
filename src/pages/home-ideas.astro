@@ -1,0 +1,1130 @@
+---
+// Four working home-screen concepts, side by side. Throwaway: noindex,
+// filtered out of the sitemap, and deleted once a direction is picked.
+//
+// Each concept carries the REAL home shell — same corner line, same mark,
+// same dock, same type — so what is being judged is only the behaviour.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Wordmark from '../components/Wordmark.astro';
+
+const lead = 'Multidisciplinary designer';
+
+// Discipline → a clip of that discipline, from work already encoded.
+const dial = [
+	{ word: lead, clip: '/video/home', poster: '/video/home-poster.jpg', both: true },
+	{ word: 'Graphic design', clip: '/video/work/tribe-animated', poster: '/video/work/posters/tribe-animated.jpg', both: true },
+	{ word: 'Art direction', clip: '/video/work/high-grade-club', poster: '/video/work/posters/high-grade-club.jpg', both: false },
+	{ word: 'Photography', clip: '/video/work/london', poster: '/video/work/posters/london.jpg', both: true },
+	{ word: 'Videography', clip: '/video/work/fjaka', poster: '/video/work/posters/fjaka.jpg', both: true },
+	{ word: 'Illustration', clip: '/video/work/snake-dub', poster: '/video/work/posters/snake-dub.jpg', both: true },
+	{ word: 'CGI', clip: '/video/work/ai-art-7', poster: '/video/work/posters/ai-art-7.jpg', both: false },
+];
+
+const channels = [
+	{ title: 'High Grade Club', clip: '/video/work/high-grade-club', both: false },
+	{ title: 'Fjaka', clip: '/video/work/fjaka', both: true },
+	{ title: 'Floating Bath', clip: '/video/work/ai-art-3', both: true },
+	{ title: 'Kaleidoscopic Line Series', clip: '/video/work/visual-illusion-kaleidoscope', both: false },
+	{ title: 'Seawolf × High Grade Club', clip: '/video/work/seawolf', both: false },
+	{ title: 'What’s Left of Apocalypse', clip: '/video/work/apocalypse', both: true },
+];
+
+const scatter = [
+	{ slug: 'high-grade-club', title: 'High Grade Club', both: false },
+	{ slug: 'fjaka', title: 'Fjaka', both: true },
+	{ slug: 'london', title: 'London Through My Lens', both: true },
+	{ slug: 'ai-art-7', title: 'Prêt-à-Destroy', both: false },
+	{ slug: 'snake-dub', title: 'Snake Dub', both: true },
+	{ slug: 'tribe-animated', title: 'Tribe', both: true },
+	{ slug: 'seawolf', title: 'Seawolf', both: false },
+	{ slug: 'apocalypse', title: 'Apocalypse', both: true },
+	{ slug: 'crumb-cult-reel', title: 'Crumb Cult', both: true },
+];
+
+const ideas = [
+	{ n: '01', name: 'Dial', hint: 'Click the corner line, or press ← →' },
+	{ n: '02', name: 'Torch', hint: 'Move your cursor' },
+	{ n: '03', name: 'Channels', hint: 'Scroll, or press ↑ ↓' },
+	{ n: '04', name: 'Scatter', hint: 'Drag the frames. Click one to open it' },
+];
+---
+
+<Base
+	title="Home concepts — FXRXH"
+	description="Working prototypes of four home-screen directions."
+	bodyClass="home ideas"
+	noindex={true}
+>
+	{/* ============================================================== */}
+	{/* 01 — DIAL. The corner line stops being a label and becomes the  */}
+	{/* control: it picks what is playing behind it.                    */}
+	{/* ============================================================== */}
+	<section class="idea" data-idea="1" aria-label="Concept 1 — Dial">
+		<div class="stage">
+			<video class="bg bg--a" muted loop playsinline preload="metadata" poster="/video/home-poster.jpg"></video>
+			<video class="bg bg--b" muted loop playsinline preload="none"></video>
+		</div>
+
+		<div class="film" aria-hidden="true">
+			<div class="film__grain"></div>
+			<div class="film__screen"></div>
+		</div>
+
+		<div class="overlay overlay--dock">
+			<div class="disciplines dial">
+				<button class="dial__word" type="button" data-dial-word>{lead}</button>
+				<div class="dial__ticks" aria-hidden="true">
+					{dial.map(() => <span class="dial__tick"></span>)}
+				</div>
+			</div>
+
+			<Wordmark href="#" />
+
+			<div class="contact">
+				<a class="contact__link" href="#">@02fwa</a>
+				<a class="contact__link" href="#">farah@fxrxh.com</a>
+			</div>
+
+			<nav class="dock">
+				<a class="btn btn--round" data-melt href="#"><span>Work</span></a>
+				<a class="btn btn--round" data-melt href="#"><span>About</span></a>
+				<Nav bare />
+			</nav>
+		</div>
+	</section>
+
+	{/* ============================================================== */}
+	{/* 02 — TORCH. The film only exists where the cursor is. Opens     */}
+	{/* full-frame and contracts once the pointer moves, so nobody ever */}
+	{/* lands on a black screen.                                        */}
+	{/* ============================================================== */}
+	<section class="idea" data-idea="2" aria-label="Concept 2 — Torch">
+		<div class="torch" data-torch>
+			<video class="bg" muted loop playsinline preload="metadata" poster="/video/home-poster.jpg">
+				<source src="/video/home.webm" type="video/webm" />
+				<source src="/video/home.mp4" type="video/mp4" />
+			</video>
+		</div>
+
+		<div class="film" aria-hidden="true">
+			<div class="film__grain"></div>
+			<div class="film__screen"></div>
+		</div>
+
+		<div class="overlay overlay--dock">
+			<div class="disciplines">
+				<p class="disciplines__word" data-cycle-2>{lead}</p>
+			</div>
+
+			<Wordmark href="#" />
+
+			<div class="contact">
+				<a class="contact__link" href="#">@02fwa</a>
+				<a class="contact__link" href="#">farah@fxrxh.com</a>
+			</div>
+
+			<nav class="dock">
+				<a class="btn btn--round" data-melt href="#"><span>Work</span></a>
+				<a class="btn btn--round" data-melt href="#"><span>About</span></a>
+				<Nav bare />
+			</nav>
+		</div>
+	</section>
+
+	{/* ============================================================== */}
+	{/* 03 — CHANNELS. The grain and scanlines already pretend the page  */}
+	{/* is a monitor; this lets it behave like one.                      */}
+	{/* ============================================================== */}
+	<section class="idea" data-idea="3" aria-label="Concept 3 — Channels">
+		<div class="stage">
+			<video class="bg bg--a" muted loop playsinline preload="metadata"></video>
+			<video class="bg bg--b" muted loop playsinline preload="none"></video>
+			<div class="static" aria-hidden="true"></div>
+		</div>
+
+		<div class="film" aria-hidden="true">
+			<div class="film__grain"></div>
+			<div class="film__screen"></div>
+		</div>
+
+		<div class="overlay overlay--dock">
+			<div class="disciplines ch">
+				<p class="ch__num" data-ch-num>CH 01</p>
+				<p class="ch__title" data-ch-title>{channels[0].title}</p>
+			</div>
+
+			<Wordmark href="#" />
+
+			<div class="contact">
+				<a class="contact__link" href="#">@02fwa</a>
+				<a class="contact__link" href="#">farah@fxrxh.com</a>
+			</div>
+
+			<nav class="dock">
+				<a class="btn btn--round" data-melt href="#"><span>Work</span></a>
+				<a class="btn btn--round" data-melt href="#"><span>About</span></a>
+				<Nav bare />
+			</nav>
+		</div>
+
+		<div class="chdial" aria-hidden="true">
+			{channels.map(() => <span class="chdial__bar"></span>)}
+		</div>
+	</section>
+
+	{/* ============================================================== */}
+	{/* 04 — SCATTER. The work is loose on the table. Pick it up.       */}
+	{/* ============================================================== */}
+	<section class="idea" data-idea="4" aria-label="Concept 4 — Scatter">
+		<div class="table" data-table>
+			{
+				scatter.map((s, i) => (
+					<figure class="card" data-card data-i={i} data-slug={s.slug} data-both={String(s.both)}>
+						<img src={`/video/work/posters/${s.slug}.jpg`} alt={s.title} draggable="false" />
+						<figcaption>{s.title}</figcaption>
+					</figure>
+				))
+			}
+		</div>
+
+		<div class="film" aria-hidden="true">
+			<div class="film__grain"></div>
+		</div>
+
+		<div class="overlay overlay--dock">
+			<div class="disciplines">
+				<p class="disciplines__word" data-cycle-4>{lead}</p>
+			</div>
+
+			<Wordmark href="#" />
+
+			<div class="contact">
+				<a class="contact__link" href="#">@02fwa</a>
+				<a class="contact__link" href="#">farah@fxrxh.com</a>
+			</div>
+
+			<nav class="dock">
+				<a class="btn btn--round" data-melt href="#"><span>Work</span></a>
+				<a class="btn btn--round" data-melt href="#"><span>About</span></a>
+				<Nav bare />
+			</nav>
+		</div>
+	</section>
+
+	{/* ---- the chooser. Deliberately not part of the design. ---- */}
+	<p class="hint" data-hint></p>
+
+	<nav class="picker" aria-label="Choose a concept">
+		{
+			ideas.map((i) => (
+				<button class="picker__btn" type="button" data-pick={i.n.replace(/^0/, '')} data-hint-text={i.hint}>
+					<span class="picker__n">{i.n}</span>
+					<span class="picker__name">{i.name}</span>
+				</button>
+			))
+		}
+	</nav>
+
+	<script is:inline define:vars={{ dial, channels }}>
+		window.__IDEAS = { dial, channels };
+	</script>
+</Base>
+
+<style>
+	/* Each concept is a full screen; only the chosen one is in play. */
+	.idea {
+		position: fixed;
+		inset: 0;
+		opacity: 0;
+		visibility: hidden;
+		transition: opacity 0.45s var(--ease-smooth);
+	}
+
+	.idea.is-on {
+		opacity: 1;
+		visibility: visible;
+	}
+
+	/* The real page's overlay is pointer-events: auto and covers the whole
+	   screen — harmless there, because nothing sits under it. Here the
+	   Scatter cards do, so the overlay has to let the pointer through and
+	   hand it back only to the things that are actually controls. */
+	.idea .overlay {
+		pointer-events: none;
+	}
+
+	.idea .overlay .contact__link,
+	.idea .overlay .dock,
+	.idea .dial {
+		pointer-events: auto;
+	}
+
+	.stage {
+		position: fixed;
+		inset: 0;
+		z-index: 0;
+		background: #000;
+	}
+
+	.stage .bg {
+		transition: opacity 0.6s var(--ease-smooth);
+	}
+
+	.stage .bg--b {
+		opacity: 0;
+	}
+
+	.stage.is-b .bg--a {
+		opacity: 0;
+	}
+
+	.stage.is-b .bg--b {
+		opacity: 1;
+	}
+
+	/* ---------------- 01 Dial ---------------- */
+
+	.dial {
+		pointer-events: auto;
+	}
+
+	.dial__word {
+		display: block;
+		appearance: none;
+		background: none;
+		border: 0;
+		padding: 0;
+		color: inherit;
+		font-family: inherit;
+		font-size: clamp(0.95rem, 1.95vw, 1.5rem);
+		letter-spacing: var(--track);
+		line-height: 1.05;
+		text-transform: uppercase;
+		text-align: left;
+		cursor: pointer;
+		transition:
+			opacity 0.3s var(--ease-smooth),
+			filter 0.3s var(--ease-smooth),
+			transform 0.3s var(--ease-smooth);
+	}
+
+	.dial__word.is-out {
+		opacity: 0;
+		filter: blur(7px);
+		transform: translateY(-0.34em);
+	}
+
+	.dial__word.is-in {
+		animation: dial-settle 0.46s var(--ease-smooth) both;
+	}
+
+	@keyframes dial-settle {
+		from {
+			opacity: 0;
+			filter: blur(7px);
+			transform: translateY(0.38em);
+		}
+	}
+
+	/* The ticks are what say "this is a control" without a word of UI. */
+	.dial__ticks {
+		display: flex;
+		gap: 0.34rem;
+		margin-top: 0.7rem;
+	}
+
+	.dial__tick {
+		width: 0.9rem;
+		height: 2px;
+		background: currentColor;
+		opacity: 0.3;
+		transition:
+			opacity 0.3s var(--ease-smooth),
+			width 0.3s var(--ease-smooth);
+	}
+
+	.dial__tick.is-on {
+		opacity: 1;
+		width: 1.6rem;
+	}
+
+	/* ---------------- 02 Torch ---------------- */
+
+	.torch {
+		position: fixed;
+		inset: 0;
+		z-index: 0;
+		background: #000;
+		--mx: 50%;
+		--my: 50%;
+		--r: 150vmax;
+		-webkit-mask-image: radial-gradient(
+			circle at var(--mx) var(--my),
+			#000 0 var(--r),
+			rgba(0, 0, 0, 0.06) calc(var(--r) * 1.55),
+			transparent calc(var(--r) * 1.9)
+		);
+		mask-image: radial-gradient(
+			circle at var(--mx) var(--my),
+			#000 0 var(--r),
+			rgba(0, 0, 0, 0.06) calc(var(--r) * 1.55),
+			transparent calc(var(--r) * 1.9)
+		);
+		transition: --r 0.9s var(--ease-smooth);
+	}
+
+	/* Firefox has no transition on a custom property, so the contraction is
+	   animated from JS there instead; this is the progressive-enhancement
+	   path for everyone else. */
+	@property --r {
+		syntax: '<length-percentage>';
+		inherits: false;
+		initial-value: 150vmax;
+	}
+
+	/* ---------------- 03 Channels ---------------- */
+
+	.static {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		opacity: 0;
+		pointer-events: none;
+		background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+		background-size: 190px;
+		mix-blend-mode: screen;
+	}
+
+	.static.is-burst {
+		animation: burst 0.42s steps(6) 1;
+	}
+
+	@keyframes burst {
+		0% {
+			opacity: 0.82;
+			background-position: 0 0;
+		}
+		40% {
+			opacity: 0.6;
+			background-position: 60px 30px;
+		}
+		70% {
+			opacity: 0.34;
+			background-position: 20px 90px;
+		}
+		100% {
+			opacity: 0;
+		}
+	}
+
+	.ch {
+		pointer-events: none;
+	}
+
+	.ch__num {
+		font-family: var(--font-mark);
+		font-size: clamp(0.95rem, 1.95vw, 1.5rem);
+		letter-spacing: 0.02em;
+		line-height: 1.05;
+	}
+
+	.ch__title {
+		margin-top: 0.5rem;
+		font-size: var(--fs-small);
+		letter-spacing: var(--track-small);
+		opacity: 0.75;
+	}
+
+	/* A real dial, down the right edge. */
+	.chdial {
+		position: fixed;
+		right: var(--pad);
+		top: 50%;
+		transform: translateY(-50%);
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		mix-blend-mode: difference;
+	}
+
+	.chdial__bar {
+		width: 1.7rem;
+		height: 2px;
+		background: #fff;
+		opacity: 0.32;
+		transition:
+			opacity 0.3s var(--ease-smooth),
+			width 0.3s var(--ease-smooth);
+	}
+
+	.chdial__bar.is-on {
+		opacity: 1;
+		width: 3rem;
+	}
+
+	/* ---------------- 04 Scatter ---------------- */
+
+	.table {
+		position: fixed;
+		inset: 0;
+		z-index: 0;
+		background: #0a0a0c;
+		overflow: hidden;
+	}
+
+	.card {
+		position: absolute;
+		width: clamp(130px, 17vw, 250px);
+		margin: 0;
+		cursor: grab;
+		touch-action: none;
+		filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.6));
+		transition: filter 0.3s var(--ease-smooth);
+		will-change: transform;
+	}
+
+	.card.is-held {
+		cursor: grabbing;
+		filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.75));
+	}
+
+	.card img,
+	.card :global(video) {
+		display: block;
+		width: 100%;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+		background: #000;
+		pointer-events: none;
+	}
+
+	.card :global(video) {
+		position: absolute;
+		inset: 0;
+		height: 100%;
+		opacity: 0;
+		transition: opacity 0.3s var(--ease-smooth);
+	}
+
+	.card.is-live :global(video) {
+		opacity: 1;
+	}
+
+	.card figcaption {
+		margin-top: 0.5rem;
+		font-size: var(--fs-small);
+		letter-spacing: var(--track-small);
+		color: rgba(255, 255, 255, 0.55);
+		transition: color 0.3s var(--ease-smooth);
+	}
+
+	.card:hover figcaption {
+		color: #fff;
+	}
+
+	/* Opened: the frame fills the screen. */
+	.card.is-open {
+		z-index: 40;
+		width: min(62vh, 86vw);
+		cursor: zoom-out;
+	}
+
+	.card.is-open figcaption {
+		color: #fff;
+	}
+
+	/* ---------------- chooser ---------------- */
+
+	.picker {
+		position: fixed;
+		left: 50%;
+		bottom: calc(var(--pad) * 0.9);
+		transform: translateX(-50%);
+		z-index: 60;
+		display: flex;
+		gap: 0.2rem;
+		padding: 0.3rem;
+		border-radius: 999px;
+		background: rgba(10, 10, 12, 0.72);
+		backdrop-filter: blur(14px);
+		border: 1px solid rgba(255, 255, 255, 0.16);
+	}
+
+	.picker__btn {
+		appearance: none;
+		border: 0;
+		background: none;
+		border-radius: 999px;
+		padding: 0.5rem 0.9rem;
+		display: flex;
+		align-items: baseline;
+		gap: 0.45rem;
+		cursor: pointer;
+		color: rgba(255, 255, 255, 0.6);
+		font-family: var(--font);
+		font-size: var(--fs-small);
+		letter-spacing: var(--track-small);
+		text-transform: uppercase;
+		transition:
+			color 0.25s var(--ease-smooth),
+			background 0.25s var(--ease-smooth);
+	}
+
+	.picker__btn:hover {
+		color: #fff;
+	}
+
+	.picker__btn.is-on {
+		background: #fff;
+		color: #000;
+	}
+
+	.picker__n {
+		font-family: var(--font-mark);
+		opacity: 0.75;
+	}
+
+	@media (max-width: 640px) {
+		.picker__name {
+			display: none;
+		}
+	}
+
+	.hint {
+		position: fixed;
+		left: 50%;
+		bottom: calc(var(--pad) * 0.9 + 3.4rem);
+		transform: translateX(-50%);
+		z-index: 60;
+		padding: 0.45rem 0.9rem;
+		border-radius: 999px;
+		background: rgba(10, 10, 12, 0.72);
+		backdrop-filter: blur(14px);
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		color: rgba(255, 255, 255, 0.82);
+		font-size: var(--fs-small);
+		letter-spacing: var(--track-small);
+		text-transform: none;
+		white-space: nowrap;
+		opacity: 0;
+		transition: opacity 0.4s var(--ease-smooth);
+		pointer-events: none;
+	}
+
+	.hint.is-on {
+		opacity: 1;
+	}
+</style>
+
+<script>
+	import '../scripts/melt.js';
+
+	const { dial, channels } = window.__IDEAS;
+	const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	const sec = (n) => document.querySelector(`[data-idea="${n}"]`);
+
+	/* ---------- a crossfading pair of <video> elements ---------- */
+	function makeStage(root) {
+		const stage = root.querySelector('.stage');
+		const a = stage.querySelector('.bg--a');
+		const b = stage.querySelector('.bg--b');
+		let onB = false;
+
+		const load = (v, item) => {
+			v.innerHTML = '';
+			if (item.both) {
+				const s1 = document.createElement('source');
+				s1.src = `${item.clip}.webm`;
+				s1.type = 'video/webm';
+				v.append(s1);
+			}
+			const s2 = document.createElement('source');
+			s2.src = `${item.clip}.mp4`;
+			s2.type = 'video/mp4';
+			v.append(s2);
+			if (item.poster) v.poster = item.poster;
+			v.load();
+		};
+
+		return {
+			first(item) {
+				load(a, item);
+				a.play().catch(() => {});
+			},
+			to(item) {
+				const next = onB ? a : b;
+				load(next, item);
+				const go = () => {
+					const prev = onB ? b : a;
+					next.play().catch(() => {});
+					onB = !onB;
+					stage.classList.toggle('is-b', onB);
+					// Stop the clip that just faded out; left running it keeps
+					// decoding a frame nobody can see.
+					setTimeout(() => prev.pause(), 650);
+				};
+				// Swap only once there is a frame to swap to, or the screen
+				// flashes black between clips.
+				if (next.readyState >= 2) go();
+				else next.addEventListener('canplay', go, { once: true });
+			},
+		};
+	}
+
+	/* =========================== 01 DIAL =========================== */
+	{
+		const root = sec(1);
+		const stage = makeStage(root);
+		const word = root.querySelector('[data-dial-word]');
+		const ticks = [...root.querySelectorAll('.dial__tick')];
+		let at = 0;
+		let idle;
+
+		stage.first(dial[0]);
+		ticks[0].classList.add('is-on');
+
+		function go(next) {
+			at = (next + dial.length) % dial.length;
+			ticks.forEach((t, i) => t.classList.toggle('is-on', i === at));
+			stage.to(dial[at]);
+
+			word.classList.add('is-out');
+			setTimeout(() => {
+				word.textContent = dial[at].word;
+				word.classList.remove('is-out', 'is-in');
+				void word.offsetWidth;
+				word.classList.add('is-in');
+			}, 300);
+
+			// Keep drifting on its own, so a visitor who never touches it
+			// still sees the page move.
+			clearTimeout(idle);
+			if (!still.matches) idle = setTimeout(() => go(at + 1), 5200);
+		}
+
+		word.addEventListener('click', () => go(at + 1));
+		if (!still.matches) idle = setTimeout(() => go(1), 3600);
+
+		root.__keys = (e) => {
+			if (e.key === 'ArrowRight') go(at + 1);
+			if (e.key === 'ArrowLeft') go(at - 1);
+		};
+	}
+
+	/* =========================== 02 TORCH =========================== */
+	{
+		const root = sec(2);
+		const torch = root.querySelector('[data-torch]');
+		const video = torch.querySelector('video');
+		const OPEN = '150vmax';
+		const TIGHT = '20vmin';
+		let contracted = false;
+		let drifting = 0;
+
+		// Custom-property transitions need @property, which Firefox does not
+		// support. Feature-detect and hand-animate the radius there.
+		const canTween = CSS.registerProperty !== undefined || CSS.supports('transition', '--r 1s');
+
+		const setR = (v) => torch.style.setProperty('--r', v);
+		const setXY = (x, y) => {
+			torch.style.setProperty('--mx', `${x}px`);
+			torch.style.setProperty('--my', `${y}px`);
+		};
+
+		function contract() {
+			if (contracted) return;
+			contracted = true;
+			if (canTween) {
+				setR(TIGHT);
+			} else {
+				const from = Math.max(innerWidth, innerHeight) * 1.5;
+				const to = Math.min(innerWidth, innerHeight) * 0.2;
+				const t0 = performance.now();
+				const step = (t) => {
+					const p = Math.min((t - t0) / 900, 1);
+					const e = 1 - Math.pow(1 - p, 3);
+					setR(`${from + (to - from) * e}px`);
+					if (p < 1) requestAnimationFrame(step);
+				};
+				requestAnimationFrame(step);
+			}
+		}
+
+		root.addEventListener('pointermove', (e) => {
+			cancelAnimationFrame(drifting);
+			setXY(e.clientX, e.clientY);
+			contract();
+		});
+
+		// A click opens the aperture for a beat — a shutter, backwards.
+		root.addEventListener('pointerdown', () => setR('42vmin'));
+		root.addEventListener('pointerup', () => contracted && setR(TIGHT));
+
+		// Nobody has moved: drift the disc so the screen is never dead, and
+		// never blank on arrival.
+		function drift() {
+			const t0 = performance.now();
+			const loop = (t) => {
+				const s = (t - t0) / 1000;
+				setXY(
+					innerWidth * (0.5 + 0.3 * Math.sin(s * 0.34)),
+					innerHeight * (0.5 + 0.22 * Math.cos(s * 0.27)),
+				);
+				drifting = requestAnimationFrame(loop);
+			};
+			drifting = requestAnimationFrame(loop);
+		}
+
+		root.__enter = () => {
+			setR(OPEN);
+			contracted = false;
+			video.play().catch(() => {});
+			setTimeout(() => {
+				if (!contracted) {
+					contract();
+					drift();
+				}
+			}, 1500);
+		};
+		root.__leave = () => cancelAnimationFrame(drifting);
+
+		// The corner line keeps cycling, same as the real page.
+		cycle(root.querySelector('[data-cycle-2]'));
+	}
+
+	/* ========================= 03 CHANNELS ========================= */
+	{
+		const root = sec(3);
+		const stage = makeStage(root);
+		const burst = root.querySelector('.static');
+		const num = root.querySelector('[data-ch-num]');
+		const title = root.querySelector('[data-ch-title]');
+		const bars = [...root.querySelectorAll('.chdial__bar')];
+		let at = 0;
+		let idle;
+		let busy = false;
+
+		stage.first(channels[0]);
+		bars[0].classList.add('is-on');
+
+		function flip(next) {
+			if (busy) return;
+			busy = true;
+			at = (next + channels.length) % channels.length;
+
+			burst.classList.remove('is-burst');
+			void burst.offsetWidth;
+			burst.classList.add('is-burst');
+
+			// The clip changes behind the static, not in front of it.
+			setTimeout(() => {
+				stage.to(channels[at]);
+				num.textContent = `CH ${String(at + 1).padStart(2, '0')}`;
+				title.textContent = channels[at].title;
+				bars.forEach((b, i) => b.classList.toggle('is-on', i === at));
+				busy = false;
+			}, 150);
+
+			clearTimeout(idle);
+			if (!still.matches) idle = setTimeout(() => flip(at + 1), 6400);
+		}
+
+		let wheelLock = 0;
+		root.addEventListener(
+			'wheel',
+			(e) => {
+				e.preventDefault();
+				const now = performance.now();
+				if (now - wheelLock < 620) return;
+				wheelLock = now;
+				flip(at + (e.deltaY > 0 ? 1 : -1));
+			},
+			{ passive: false },
+		);
+
+		bars.forEach((b, i) => {
+			b.style.pointerEvents = 'auto';
+			b.style.cursor = 'pointer';
+			b.addEventListener('click', () => flip(i));
+		});
+
+		root.__keys = (e) => {
+			if (e.key === 'ArrowDown') flip(at + 1);
+			if (e.key === 'ArrowUp') flip(at - 1);
+		};
+		root.__enter = () => {
+			clearTimeout(idle);
+			if (!still.matches) idle = setTimeout(() => flip(at + 1), 6400);
+		};
+		root.__leave = () => clearTimeout(idle);
+	}
+
+	/* ========================= 04 SCATTER ========================= */
+	{
+		const root = sec(4);
+		const cards = [...root.querySelectorAll('[data-card]')];
+		let top = 10;
+
+		// Laid out on a loose grid, then knocked off it, so they never
+		// collide but never look placed either.
+		const place = () => {
+			// Columns are chosen against the HEIGHT as well as the width:
+			// too few and the rows are taller than the screen, so the frames
+			// bury each other's captions.
+			const ch = cards[0].offsetHeight || 190;
+			const avail = innerHeight - 72 - 84;
+			let cols = innerWidth < 760 ? 2 : 4;
+			while (Math.ceil(cards.length / cols) * ch > avail && cols < 6) cols++;
+			const rows = Math.ceil(cards.length / cols);
+			cards.forEach((c, i) => {
+				if (c.classList.contains('is-open')) return;
+				const cx = ((i % cols) + 0.5) / cols;
+				const cy = (Math.floor(i / cols) + 0.5) / rows;
+				const jx = (Math.random() - 0.5) * (innerWidth / cols) * 0.26;
+				const jy = (Math.random() - 0.5) * (innerHeight / rows) * 0.22;
+				const w = c.offsetWidth || 190;
+				const h = c.offsetHeight || w * 1.4;
+				const top = 72;
+				const floor = Math.max(innerHeight - h - 84, top);
+				const x = Math.min(Math.max(cx * innerWidth + jx - w / 2, 8), innerWidth - w - 8);
+				const y = Math.min(Math.max(cy * innerHeight + jy - h / 2, top), floor);
+				c.__x = x;
+				c.__y = y;
+				c.__r = (Math.random() - 0.5) * 13;
+				draw(c);
+			});
+		};
+
+		const draw = (c) => {
+			c.style.transform = `translate3d(${c.__x}px, ${c.__y}px, 0) rotate(${c.__r}deg)`;
+		};
+
+		cards.forEach((c) => {
+			c.__x = innerWidth / 2;
+			c.__y = innerHeight / 2;
+			c.__r = 0;
+
+			// Hover plays the clip in place. The <video> is only built on
+			// first hover, so nine files are never fetched at once.
+			c.addEventListener('pointerenter', () => {
+				if (c.classList.contains('is-dragging')) return;
+				if (!c.__video) {
+					const v = document.createElement('video');
+					v.muted = true;
+					v.loop = true;
+					v.playsInline = true;
+					v.preload = 'none';
+					const slug = c.dataset.slug;
+					if (c.dataset.both === 'true') {
+						const s = document.createElement('source');
+						s.src = `/video/work/${slug}.webm`;
+						s.type = 'video/webm';
+						v.append(s);
+					}
+					const s2 = document.createElement('source');
+					s2.src = `/video/work/${slug}.mp4`;
+					s2.type = 'video/mp4';
+					v.append(s2);
+					c.prepend(v);
+					c.__video = v;
+				}
+				c.__video.play().catch(() => {});
+				c.classList.add('is-live');
+			});
+
+			c.addEventListener('pointerleave', () => {
+				c.classList.remove('is-live');
+				c.__video && c.__video.pause();
+			});
+
+			/* ---- drag, with a little weight on release ---- */
+			let id = null;
+			let ox = 0;
+			let oy = 0;
+			let moved = 0;
+			let last = [0, 0, 0];
+
+			c.addEventListener('pointerdown', (e) => {
+				if (c.classList.contains('is-open')) return;
+				id = e.pointerId;
+				c.setPointerCapture(id);
+				c.classList.add('is-held');
+				c.style.zIndex = ++top;
+				ox = e.clientX - c.__x;
+				oy = e.clientY - c.__y;
+				moved = 0;
+				last = [e.clientX, e.clientY, performance.now()];
+				c.style.transition = 'none';
+			});
+
+			c.addEventListener('pointermove', (e) => {
+				if (id === null) return;
+				const nx = e.clientX - ox;
+				const ny = e.clientY - oy;
+				moved += Math.abs(nx - c.__x) + Math.abs(ny - c.__y);
+				if (moved > 6) c.classList.add('is-dragging');
+				c.__x = nx;
+				c.__y = ny;
+				// Tilt into the direction of travel — this is what makes it
+				// read as a physical object rather than a div.
+				const vx = e.clientX - last[0];
+				c.__r = Math.max(-18, Math.min(18, c.__r * 0.82 + vx * 0.35));
+				last = [e.clientX, e.clientY, performance.now()];
+				draw(c);
+			});
+
+			const release = (e) => {
+				if (id === null) return;
+				const dt = Math.max(performance.now() - last[2], 1);
+				let vx = ((e.clientX - last[0]) / dt) * 16;
+				let vy = ((e.clientY - last[1]) / dt) * 16;
+				id = null;
+				c.classList.remove('is-held');
+
+				// Glide, then settle level.
+				const t0 = performance.now();
+				const x0 = c.__x;
+				const y0 = c.__y;
+				const r0 = c.__r;
+				const w = c.offsetWidth;
+				const h = c.offsetHeight;
+				const tx = Math.min(Math.max(x0 + vx * 9, 8), innerWidth - w - 8);
+				const ty = Math.min(Math.max(y0 + vy * 9, 8), Math.max(innerHeight - h - 8, 8));
+				const step = (t) => {
+					const p = Math.min((t - t0) / 620, 1);
+					const e2 = 1 - Math.pow(1 - p, 3);
+					c.__x = x0 + (tx - x0) * e2;
+					c.__y = y0 + (ty - y0) * e2;
+					c.__r = r0 * (1 - e2) + (r0 > 0 ? 2 : -2) * e2;
+					draw(c);
+					if (p < 1) requestAnimationFrame(step);
+					else setTimeout(() => c.classList.remove('is-dragging'), 40);
+				};
+				requestAnimationFrame(step);
+			};
+
+			c.addEventListener('pointerup', release);
+			c.addEventListener('pointercancel', release);
+
+			/* ---- click opens it full-screen ---- */
+			c.addEventListener('click', () => {
+				if (c.classList.contains('is-dragging')) return;
+				const open = c.classList.toggle('is-open');
+				c.style.transition = 'transform 0.6s var(--ease-smooth), width 0.6s var(--ease-smooth)';
+				if (open) {
+					c.style.zIndex = ++top;
+					c.__sx = c.__x;
+					c.__sy = c.__y;
+					c.__sr = c.__r;
+					c.__video && c.__video.play().catch(() => {});
+					c.classList.add('is-live');
+					// Centre it once the new width has been laid out,
+					// or it is measured at the old size and lands off-centre.
+					requestAnimationFrame(() => {
+						c.__x = (innerWidth - c.offsetWidth) / 2;
+						c.__y = Math.max((innerHeight - c.offsetHeight) / 2, 8);
+						c.__r = 0;
+						draw(c);
+					});
+					return;
+				}
+				c.__x = c.__sx;
+				c.__y = c.__sy;
+				c.__r = c.__sr;
+				draw(c);
+			});
+		});
+
+		root.__enter = () => {
+			requestAnimationFrame(() => {
+				cards.forEach((c, i) => {
+					c.style.transition = `transform 0.8s ${i * 55}ms var(--ease-smooth)`;
+				});
+				place();
+				setTimeout(() => cards.forEach((c) => (c.style.transition = '')), 1400);
+			});
+		};
+
+		addEventListener('resize', () => {
+			if (root.classList.contains('is-on')) place();
+		});
+
+		cycle(root.querySelector('[data-cycle-4]'));
+	}
+
+	/* ---------- the shared corner-line cycle, as on the real page ---------- */
+	function cycle(word) {
+		if (!word || still.matches) return;
+		const list = [
+			'Multidisciplinary designer',
+			'Graphic design',
+			'Art direction',
+			'Photography',
+			'Videography',
+			'Illustration',
+			'CGI',
+		];
+		let at = 0;
+		setInterval(() => {
+			word.classList.add('is-out');
+			setTimeout(() => {
+				at = (at + 1) % list.length;
+				word.textContent = list[at];
+				word.classList.remove('is-out', 'is-in');
+				void word.offsetWidth;
+				word.classList.add('is-in');
+			}, 300);
+		}, 1700);
+	}
+
+	/* ------------------------- the chooser ------------------------- */
+	const hint = document.querySelector('[data-hint]');
+	const picks = [...document.querySelectorAll('[data-pick]')];
+	let current = null;
+	let hintT;
+
+	function show(n, hintText) {
+		if (current === n) return;
+		const prev = current && sec(current);
+		if (prev) {
+			prev.classList.remove('is-on');
+			prev.__leave && prev.__leave();
+			prev.querySelectorAll('video').forEach((v) => v.pause());
+		}
+		current = n;
+		const now = sec(n);
+		now.classList.add('is-on');
+		now.__enter && now.__enter();
+		now.querySelectorAll('video').forEach((v) => {
+			if (v.readyState) v.play().catch(() => {});
+		});
+		picks.forEach((p) => p.classList.toggle('is-on', p.dataset.pick === String(n)));
+
+		if (hintText) {
+			hint.textContent = hintText;
+			hint.classList.add('is-on');
+			clearTimeout(hintT);
+			hintT = setTimeout(() => hint.classList.remove('is-on'), 4200);
+		}
+
+		history.replaceState(null, '', `#${n}`);
+	}
+
+	picks.forEach((p) => p.addEventListener('click', () => show(+p.dataset.pick, p.dataset.hintText)));
+
+	addEventListener('keydown', (e) => {
+		if (e.key >= '1' && e.key <= '4') {
+			const p = picks.find((x) => x.dataset.pick === e.key);
+			return show(+e.key, p && p.dataset.hintText);
+		}
+		const live = current && sec(current);
+		live && live.__keys && live.__keys(e);
+	});
+
+	const start = Number(location.hash.replace('#', '')) || 1;
+	const first = picks.find((p) => p.dataset.pick === String(start));
+	show(start, first && first.dataset.hintText);
+</script>

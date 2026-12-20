@@ -11,7 +11,8 @@ export default defineConfig({
 		// The throwaway comparison pages are noindex; keep them out of the
 		// sitemap too, so nothing points a crawler at them in the first place.
 		sitemap({
-			filter: (page) => !/\/(art-layouts|hover-options|list-options|home-layouts)\/?$/.test(page),
+			filter: (page) =>
+				!/\/(art-layouts|hover-options|list-options|home-layouts|home-ideas)\/?$/.test(page),
 		}),
 	],
 });
