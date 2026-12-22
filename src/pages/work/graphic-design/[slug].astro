@@ -86,7 +86,10 @@ const cover = project.cover ?? project.images.find((i) => i.file)?.file;
 		{
 			project.logo && (
 				<figure class="project__figure">
-					<div class="logo-plate">
+					<div
+						class="logo-plate"
+						style={project.logo.plate && `--logo-plate:${project.logo.plate}`}
+					>
 						<img
 							src={`/img/work/${project.slug}/${project.logo.file}`}
 							alt={project.logo.caption ?? `${project.title} — logotype`}

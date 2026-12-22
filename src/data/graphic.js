@@ -511,6 +511,42 @@ export const graphicProjects = [
 			{ laptop: 'site-psc.jpg', plate: '#3f121a', caption: 'Purple Social Club \u2014 the house it sits in' },
 		],
 	},
+	{
+		slug: 'maison-loaf',
+		title: 'Maison Loaf',
+		subtitle: 'Bakery \u2014 identity & packaging',
+		year: '2026',
+		scope: 'Branding \u00b7 Packaging',
+		// The brand's own paper and oxblood, so the page reads as the thing
+		// itself rather than as work pinned to a black wall.
+		bg: '#f2ece0',
+		ink: '#7a1e2f',
+		cover: 'ig-03.jpg',
+		coverBg: '#7a1e2f',
+		blurb: 'Identity and packaging for a Los Angeles bakery, built on one loaf.',
+		// Drawn on cream, so the plate behind it is cream too.
+		logo: { file: 'lockup.jpg', plate: '#f2ece0', caption: 'Logotype' },
+		images: [
+			{ file: 'roundel.jpg', caption: 'Roundel' },
+
+			{ section: 'Instagram', note: 'Packaging and product' },
+			{
+				feed: {
+					handle: 'maisonloaf',
+					posts: [
+						'ig-01.jpg',
+						'ig-02.jpg',
+						'ig-03.jpg',
+						'ig-04.jpg',
+						'ig-05.jpg',
+						'ig-06.jpg',
+						'ig-07.jpg',
+						'ig-08.jpg',
+					],
+				},
+			},
+		],
+	},
 ];
 
 export const getProject = (slug) => graphicProjects.find((p) => p.slug === slug);

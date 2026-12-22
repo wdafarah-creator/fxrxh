@@ -2245,7 +2245,9 @@ body:has(.tint.is-tinted) .page-bar {
 	display: grid;
 	place-items: center;
 	padding: clamp(2.5rem, 8vw, 6rem) clamp(1.5rem, 6vw, 5rem);
-	background: #0a0a0a;
+	/* A mark drawn on its own paper needs that paper behind it, or it reads
+	   as a pale rectangle dropped on black. Defaults to the dark plate. */
+	background: var(--logo-plate, #0a0a0a);
 }
 
 .logo-plate img {
