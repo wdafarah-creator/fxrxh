@@ -1,0 +1,500 @@
+---
+// Five home pages built on the footage, not on type tricks. The FXRXH mark
+// stays and keeps decoding to FARAH in all of them, since that is the URL.
+const CLIPS = [
+	{ f: 'fjaka', label: 'Art direction', webm: true },
+	{ f: 'crumb-cult-reel', label: 'Branding', webm: true },
+	{ f: 'tribe-animated', label: 'Motion', webm: true },
+	{ f: 'apocalypse', label: 'CGI', webm: true },
+	{ f: 'perspective-is-everything', label: 'Photography', webm: true },
+	{ f: 'sara-vinyl', label: 'Shot & edited', webm: false },
+	{ f: 'play-better', label: 'Campaign', webm: false },
+	{ f: 'high-grade-club', label: 'Identity', webm: false },
+];
+const NAV = ['Work', 'Graphic design', 'Art direction', 'About', 'Rates'];
+const MODES = [
+	{ id: 'columns', n: '01', name: 'Columns', line: 'Every discipline playing at once, side by side. Lean on one and it takes the room.' },
+	{ id: 'knockout', n: '02', name: 'Knockout', line: 'The footage only shows through the letters. The holes spell FXRXH, then FARAH.' },
+	{ id: 'deck', n: '03', name: 'Deck', line: 'The reel as a pile of cards. Throw the top one away to get to the next.' },
+	{ id: 'strip', n: '04', name: 'Strip', line: 'One long roll of film. Drag it; whatever lands in the middle starts playing.' },
+	{ id: 'develop', n: '05', name: 'Develop', line: 'The whole screen washed to acid. Your cursor brings the colour back.' },
+];
+const src = (c) => `/video/work/${c.f}`;
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>Motion — five home pages</title>
+		<style>
+			:root {
+				--acid: #e5ff76;
+				--ink: #0b0b0b;
+				--ease: cubic-bezier(0.22, 1, 0.36, 1);
+			}
+			* { box-sizing: border-box; }
+			html, body {
+				margin: 0;
+				height: 100%;
+				overflow: hidden;
+				background: var(--ink);
+				color: #fafafa;
+				font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+				-webkit-font-smoothing: antialiased;
+			}
+			.slab { position: fixed; inset: 0; }
+			.slab[hidden] { display: none; }
+
+			/* ---- shared chrome ---- */
+			.hdr {
+				position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+				display: flex; align-items: center; justify-content: space-between;
+				gap: 1rem; padding: 0.9rem 1.2rem;
+				mix-blend-mode: difference;
+			}
+			.mark {
+				font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+				font-weight: 700; font-size: clamp(0.95rem, 2vw, 1.25rem);
+				letter-spacing: 0.06em; color: #fff; text-decoration: none;
+			}
+			.mark i { font-style: normal; display: inline-block; min-width: 0.62em; text-align: center; }
+			.mark i.is-flip { color: var(--acid); }
+			.hnav { display: flex; gap: clamp(0.6rem, 1.8vw, 1.4rem); }
+			.hnav a {
+				color: #fff; text-decoration: none; font-size: clamp(0.66rem, 1.3vw, 0.82rem);
+				font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+			}
+			.hnav a:hover { text-decoration: underline; }
+
+			/* ---- 01 columns ---- */
+			.cols { display: flex; height: 100%; }
+			.col {
+				position: relative; flex: 1 1 0; min-width: 0; overflow: hidden;
+				border-left: 1px solid rgba(0, 0, 0, 0.5);
+				transition: flex-grow 0.75s var(--ease);
+				cursor: pointer;
+			}
+			.col:first-child { border-left: 0; }
+			.cols:hover .col { flex-grow: 0.74; }
+			.cols .col:hover { flex-grow: 4.2; }
+			.col video { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.15) contrast(1.12); }
+			.col__t {
+				position: absolute; left: 0.85rem; bottom: 1.1rem; z-index: 2;
+				writing-mode: vertical-rl; transform: rotate(180deg);
+				font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em;
+				text-transform: uppercase; white-space: nowrap;
+				background: var(--acid); color: #0b0b0b; padding: 0.4rem 0.3rem;
+			}
+
+			/* ---- 02 knockout ---- */
+			.ko { background: #0b0b0b; }
+			.ko video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+			.ko canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+			.ko__sub {
+				position: absolute; left: 0; right: 0; bottom: 1.4rem; z-index: 3;
+				text-align: center; color: #0b0b0b; font-size: 0.7rem;
+				letter-spacing: 0.2em; text-transform: uppercase;
+			}
+
+			/* ---- 03 deck ---- */
+			.deck { display: grid; place-items: center; background: var(--acid); }
+			.card {
+				position: absolute; width: min(46vw, 62vh * 0.72); aspect-ratio: 3 / 4;
+				border-radius: 0.5rem; overflow: hidden; background: #0b0b0b;
+				box-shadow: 0 2rem 4rem rgba(0, 0, 0, 0.3);
+				cursor: grab; touch-action: none; will-change: transform;
+			}
+			.card.is-drag { cursor: grabbing; }
+			.card video { width: 100%; height: 100%; object-fit: cover; }
+			.card__t {
+				position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+				padding: 0.7rem 0.9rem; font-size: 0.74rem; font-weight: 700;
+				letter-spacing: 0.1em; text-transform: uppercase; color: #fff;
+				background: linear-gradient(transparent, rgba(0, 0, 0, 0.72));
+			}
+			.deck__hint {
+				position: absolute; bottom: 5.4rem; left: 0; right: 0; text-align: center;
+				color: #0b0b0b; font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.55;
+			}
+
+			/* ---- 04 strip ---- */
+			.strip { display: grid; align-content: center; background: #0b0b0b; overflow: hidden; }
+			.strip__track { display: flex; gap: 1.1rem; padding: 0 50vw; will-change: transform; cursor: grab; touch-action: none; }
+			.strip.is-drag .strip__track { cursor: grabbing; }
+			.frame {
+				position: relative; flex: 0 0 auto; width: min(26vw, 30vh); aspect-ratio: 9 / 16;
+				overflow: hidden; background: #151515; opacity: 0.4;
+				transform: scale(0.84); transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+			}
+			.frame video { width: 100%; height: 100%; object-fit: cover; }
+			.frame.is-live { opacity: 1; transform: scale(1.18); }
+			.frame__t {
+				position: absolute; left: 0; bottom: 0; z-index: 2; padding: 0.35rem 0.5rem;
+				background: var(--acid); color: #0b0b0b; font-size: 0.6rem; font-weight: 700;
+				letter-spacing: 0.1em; text-transform: uppercase;
+			}
+
+			/* ---- 05 develop ---- */
+			.dev { background: #0b0b0b; cursor: crosshair; }
+			.dev video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+			.dev__veil {
+				position: absolute; inset: 0; z-index: 2;
+				background: rgba(229, 255, 118, 0.82);
+				backdrop-filter: grayscale(1) contrast(1.5) brightness(0.92);
+				-webkit-backdrop-filter: grayscale(1) contrast(1.5) brightness(0.92);
+				-webkit-mask-image: radial-gradient(circle at var(--mx, -999px) var(--my, -999px),
+					transparent 0 var(--mr, 0px), #000 calc(var(--mr, 0px) * 1.7));
+				mask-image: radial-gradient(circle at var(--mx, -999px) var(--my, -999px),
+					transparent 0 var(--mr, 0px), #000 calc(var(--mr, 0px) * 1.7));
+			}
+			.dev__t {
+				position: absolute; left: 0; right: 0; bottom: 8vh; z-index: 3; text-align: center;
+				color: #0b0b0b; font-size: clamp(0.66rem, 1.4vw, 0.82rem);
+				letter-spacing: 0.22em; text-transform: uppercase;
+			}
+
+			/* ---- chooser ---- */
+			.rail {
+				position: fixed; left: 50%; bottom: 1.5rem; z-index: 40; transform: translateX(-50%);
+				display: grid; gap: 0.4rem; justify-items: center;
+				padding: 0.6rem 0.75rem; border-radius: 0.9rem;
+				background: rgba(12, 12, 12, 0.9); color: #fff;
+				backdrop-filter: blur(14px); max-width: calc(100vw - 1.4rem);
+				opacity: 0.25; transition: opacity 0.28s var(--ease);
+			}
+			.rail:hover, .rail:focus-within { opacity: 1; }
+			.rail__set { display: flex; gap: 0.2rem; flex-wrap: wrap; justify-content: center; }
+			.rail button {
+				appearance: none; border: 0; background: transparent; color: inherit; font: inherit;
+				cursor: pointer; display: grid; gap: 0.1rem; justify-items: center;
+				padding: 0.34rem 0.75rem; border-radius: 0.6rem; line-height: 1.1;
+			}
+			.rail button em { font-style: normal; font-size: 0.54rem; letter-spacing: 0.12em; opacity: 0.6; }
+			.rail button b { font-size: 0.8rem; font-weight: 600; }
+			.rail button[aria-current='true'] { background: var(--acid); color: #0b0b0b; }
+			.rail__line { margin: 0; max-width: 31rem; text-align: center; font-size: 0.68rem; opacity: 0.62; line-height: 1.4; }
+
+			@media (max-width: 700px) {
+				.cols { flex-direction: column; }
+				.col__t { writing-mode: horizontal-tb; transform: none; }
+				.card { width: min(74vw, 54vh * 0.72); }
+				.frame { width: 44vw; }
+			}
+		</style>
+	</head>
+	<body>
+		<header class="hdr">
+			<a class="mark" href="#" data-mark>
+				<i>F</i><i data-slot>X</i><i>R</i><i data-slot>X</i><i>H</i>
+			</a>
+			<nav class="hnav">{NAV.map((n) => <a href="#">{n}</a>)}</nav>
+		</header>
+
+		<!-- 01 -->
+		<section class="slab cols" data-m="columns" hidden>
+			{
+				CLIPS.slice(0, 5).map((c) => (
+					<div class="col">
+						<span class="col__t">{c.label}</span>
+						<video muted loop playsinline preload="none" data-src={src(c)} data-webm={String(c.webm)} />
+					</div>
+				))
+			}
+		</section>
+
+		<!-- 02 -->
+		<section class="slab ko" data-m="knockout" hidden>
+			<video muted loop playsinline preload="none" data-src={src(CLIPS[0])} data-webm="true"></video>
+			<canvas data-ko></canvas>
+			<p class="ko__sub">Multidisciplinary designer — Spain</p>
+		</section>
+
+		<!-- 03 -->
+		<section class="slab deck" data-m="deck" hidden>
+			{
+				CLIPS.slice(0, 5).map((c) => (
+					<article class="card">
+						<video muted loop playsinline preload="none" data-src={src(c)} data-webm={String(c.webm)} />
+						<span class="card__t">{c.label}</span>
+					</article>
+				))
+			}
+			<p class="deck__hint">Throw the top card away</p>
+		</section>
+
+		<!-- 04 -->
+		<section class="slab strip" data-m="strip" hidden>
+			<div class="strip__track" data-track>
+				{
+					CLIPS.map((c) => (
+						<div class="frame">
+							<video muted loop playsinline preload="none" data-src={src(c)} data-webm={String(c.webm)} />
+							<span class="frame__t">{c.label}</span>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<!-- 05 -->
+		<section class="slab dev" data-m="develop" hidden>
+			<video muted loop playsinline preload="none" data-src={src(CLIPS[1])} data-webm="true"></video>
+			<div class="dev__veil" data-veil></div>
+			<p class="dev__t">Move to develop</p>
+		</section>
+
+		<nav class="rail" aria-label="Choose a direction">
+			<div class="rail__set">
+				{MODES.map((m) => <button type="button" data-go={m.id}><em>{m.n}</em><b>{m.name}</b></button>)}
+			</div>
+			<p class="rail__line"></p>
+		</nav>
+
+		<script define:vars={{ MODES }} is:inline>window.__MOTION = { modes: MODES };</script>
+
+		<script>
+			const DATA = window.__MOTION;
+			const still = matchMedia('(prefers-reduced-motion: reduce)');
+			const slabs = [...document.querySelectorAll('.slab')];
+			const ids = slabs.map((s) => s.dataset.m);
+
+			// Sources are held on data- attributes so nothing downloads until
+			// its treatment is actually opened. Five clips decoding at once is
+			// what makes a page like this crawl.
+			function load(v) {
+				if (v.dataset.on) return;
+				v.dataset.on = '1';
+				const base = v.dataset.src;
+				if (v.dataset.webm === 'true') {
+					const s = document.createElement('source');
+					s.src = base + '.webm';
+					s.type = 'video/webm';
+					v.appendChild(s);
+				}
+				const m = document.createElement('source');
+				m.src = base + '.mp4';
+				m.type = 'video/mp4';
+				v.appendChild(m);
+				v.load();
+			}
+			const play = (v) => { load(v); const p = v.play(); if (p) p.catch(() => {}); };
+			const stopAll = (slab) => slab.querySelectorAll('video').forEach((v) => v.pause());
+
+			// ---- the mark keeps decoding ----
+			const slots = [...document.querySelectorAll('[data-slot]')];
+			if (!still.matches) {
+				let on = false;
+				setInterval(() => {
+					on = !on;
+					slots.forEach((s, i) =>
+						setTimeout(() => {
+							s.textContent = on ? 'A' : 'X';
+							s.classList.add('is-flip');
+							setTimeout(() => s.classList.remove('is-flip'), 260);
+						}, i * 130),
+					);
+				}, 2600);
+			}
+
+			// ---- 02 knockout ----
+			const koCv = document.querySelector('[data-ko]');
+			let koWord = 'FXRXH';
+			function drawKo() {
+				const slab = koCv.closest('.slab');
+				if (slab.hidden) return;
+				const w = koCv.clientWidth, h = koCv.clientHeight;
+				if (!w || !h) return;
+				const dpr = Math.min(devicePixelRatio, 2);
+				koCv.width = w * dpr;
+				koCv.height = h * dpr;
+				const x = koCv.getContext('2d');
+				x.setTransform(dpr, 0, 0, dpr, 0, 0);
+				x.clearRect(0, 0, w, h);
+				x.fillStyle = '#e5ff76';
+				x.fillRect(0, 0, w, h);
+				// Punch the letters out of the acid so the footage reads only
+				// through them. destination-out is reliable everywhere; an SVG
+				// mask over inline text is not.
+				x.globalCompositeOperation = 'destination-out';
+				x.textAlign = 'center';
+				x.textBaseline = 'middle';
+				let size = 100;
+				x.font = `800 ${size}px "Helvetica Neue", "Arial Black", Helvetica, sans-serif`;
+				const measured = x.measureText(koWord).width;
+				if (measured) size = (size * (w * 0.92)) / measured;
+				x.font = `800 ${size}px "Helvetica Neue", "Arial Black", Helvetica, sans-serif`;
+				x.fillText(koWord, w / 2, h / 2);
+				x.globalCompositeOperation = 'source-over';
+			}
+			addEventListener('resize', drawKo);
+			if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawKo);
+			if (!still.matches) {
+				setInterval(() => {
+					const slab = koCv.closest('.slab');
+					if (slab.hidden) return;
+					koWord = koWord === 'FXRXH' ? 'FARAH' : 'FXRXH';
+					drawKo();
+				}, 2600);
+			}
+
+			// ---- 03 deck ----
+			const deck = document.querySelector('[data-m="deck"]');
+			let cards = [...deck.querySelectorAll('.card')];
+			function layout() {
+				cards.forEach((c, i) => {
+					const back = cards.length - 1 - i;
+					c.style.zIndex = String(i);
+					c.style.transition = 'transform 0.5s var(--ease), opacity 0.4s';
+					c.style.transform = `translate(${back * -9}px, ${back * 9}px) rotate(${(back % 2 ? -1 : 1) * back * 1.7}deg) scale(${1 - back * 0.035})`;
+					c.style.opacity = back > 3 ? '0' : '1';
+				});
+				const top = cards[cards.length - 1];
+				cards.forEach((c) => c.querySelector('video').pause());
+				if (!deck.hidden) play(top.querySelector('video'));
+			}
+			let drag = null;
+			deck.addEventListener('pointerdown', (e) => {
+				const top = cards[cards.length - 1];
+				if (!top.contains(e.target)) return;
+				drag = { el: top, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+				top.classList.add('is-drag');
+				top.style.transition = 'none';
+				top.setPointerCapture(e.pointerId);
+			});
+			deck.addEventListener('pointermove', (e) => {
+				if (!drag) return;
+				drag.dx = e.clientX - drag.x;
+				drag.dy = e.clientY - drag.y;
+				drag.el.style.transform = `translate(${drag.dx}px, ${drag.dy}px) rotate(${drag.dx * 0.045}deg)`;
+			});
+			function endDrag() {
+				if (!drag) return;
+				const el = drag.el;
+				el.classList.remove('is-drag');
+				el.style.transition = 'transform 0.5s var(--ease), opacity 0.4s';
+				if (Math.abs(drag.dx) > 110 || Math.abs(drag.dy) > 110) {
+					const dir = drag.dx >= 0 ? 1 : -1;
+					el.style.transform = `translate(${dir * innerWidth}px, ${drag.dy * 2}px) rotate(${dir * 28}deg)`;
+					setTimeout(() => {
+						cards = [el, ...cards.slice(0, -1)];
+						layout();
+					}, 330);
+				} else layout();
+				drag = null;
+			}
+			deck.addEventListener('pointerup', endDrag);
+			deck.addEventListener('pointercancel', endDrag);
+
+			// ---- 04 strip ----
+			const strip = document.querySelector('[data-m="strip"]');
+			const track = document.querySelector('[data-track]');
+			const frames = [...track.querySelectorAll('.frame')];
+			let sx = 0, sv = 0, sDrag = null, sRaf = 0;
+			function mark() {
+				const mid = innerWidth / 2;
+				let best = null, bd = 1e9;
+				frames.forEach((f) => {
+					const r = f.getBoundingClientRect();
+					const d = Math.abs(r.left + r.width / 2 - mid);
+					if (d < bd) { bd = d; best = f; }
+				});
+				frames.forEach((f) => {
+					const live = f === best;
+					f.classList.toggle('is-live', live);
+					const v = f.querySelector('video');
+					if (live) play(v); else v.pause();
+				});
+			}
+			function stripLoop() {
+				if (strip.hidden) return;
+				if (!sDrag) {
+					sv *= 0.93;
+					if (Math.abs(sv) < 0.04) sv = 0;
+					sx += sv;
+					const max = track.scrollWidth - innerWidth;
+					// The track is padded by half a screen each side, so clamp
+					// to that rather than letting it drift into empty space.
+					const lim = Math.max(0, max / 2 + innerWidth / 2);
+					if (sx > lim) { sx = lim; sv = 0; }
+					if (sx < -lim) { sx = -lim; sv = 0; }
+					track.style.transform = `translateX(${sx}px)`;
+					if (sv !== 0) mark();
+				}
+				sRaf = requestAnimationFrame(stripLoop);
+			}
+			strip.addEventListener('pointerdown', (e) => {
+				sDrag = { x: e.clientX, sx };
+				sv = 0;
+				strip.classList.add('is-drag');
+				strip.setPointerCapture(e.pointerId);
+			});
+			strip.addEventListener('pointermove', (e) => {
+				if (!sDrag) return;
+				const nx = sDrag.sx + (e.clientX - sDrag.x);
+				sv = nx - sx;
+				sx = nx;
+				track.style.transform = `translateX(${sx}px)`;
+				mark();
+			});
+			const sEnd = () => { sDrag = null; strip.classList.remove('is-drag'); };
+			strip.addEventListener('pointerup', sEnd);
+			strip.addEventListener('pointercancel', sEnd);
+			strip.addEventListener('wheel', (e) => { sv = -e.deltaY * 0.5; }, { passive: true });
+
+			// ---- 05 develop ----
+			const dev = document.querySelector('[data-m="develop"]');
+			const veil = document.querySelector('[data-veil]');
+			const R = 170;
+			dev.addEventListener('pointermove', (e) => {
+				const r = veil.getBoundingClientRect();
+				veil.style.setProperty('--mx', e.clientX - r.left + 'px');
+				veil.style.setProperty('--my', e.clientY - r.top + 'px');
+				veil.style.setProperty('--mr', R + 'px');
+			});
+			dev.addEventListener('pointerleave', () => veil.style.setProperty('--mr', '0px'));
+
+			// ---- switching ----
+			let at = 0;
+			function show(i) {
+				at = i;
+				slabs.forEach((s, k) => {
+					const on = k === i;
+					if (!on && !s.hidden) stopAll(s);
+					s.hidden = !on;
+				});
+				document.querySelectorAll('[data-go]').forEach((b) =>
+					b.setAttribute('aria-current', String(b.dataset.go === ids[i])),
+				);
+				document.querySelector('.rail__line').textContent = DATA.modes[i].line;
+				history.replaceState(null, '', '#' + ids[i]);
+				cancelAnimationFrame(sRaf);
+
+				const slab = slabs[i];
+				const id = ids[i];
+				if (id === 'columns') slab.querySelectorAll('video').forEach(play);
+				if (id === 'knockout') { play(slab.querySelector('video')); requestAnimationFrame(drawKo); }
+				if (id === 'deck') layout();
+				if (id === 'strip') { sx = 0; sv = 0; track.style.transform = 'translateX(0px)'; mark(); stripLoop(); }
+				if (id === 'develop') play(slab.querySelector('video'));
+			}
+			document.querySelectorAll('[data-go]').forEach((b) =>
+				b.addEventListener('click', () => show(ids.indexOf(b.dataset.go))),
+			);
+			addEventListener('keydown', (e) => {
+				const n = Number(e.key);
+				if (n >= 1 && n <= ids.length) show(n - 1);
+				if (e.key === 'ArrowRight') show((at + 1) % ids.length);
+				if (e.key === 'ArrowLeft') show((at - 1 + ids.length) % ids.length);
+			});
+			addEventListener('hashchange', () => {
+				const i = ids.indexOf(location.hash.replace('#', ''));
+				if (i >= 0 && i !== at) show(i);
+			});
+			const want = ids.indexOf(location.hash.replace('#', ''));
+			show(want < 0 ? 0 : want);
+			window.__M = { show, ids, frames, cards: () => cards, drawKo };
+		</script>
+	</body>
+</html>
