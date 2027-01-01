@@ -219,21 +219,12 @@ const CHANNELS = artDirection
 				/* Casualte's light forms close up on each other at display
 				   size, so the track opens instead of tightening. */
 				letter-spacing: 0.02em; line-height: 0.95; text-align: center;
-				/* Glass, not paint: the fill is a mirror ramp clipped to the
-				   letters, and its dimmer bands are genuinely transparent, so
-				   the ground reads through the type where the light falls off. */
-				color: transparent;
-				background-image: linear-gradient(
-					168deg,
-					rgba(255, 255, 255, 0.96) 0%,
-					rgba(255, 255, 255, 0.3) 26%,
-					rgba(255, 255, 255, 0.88) 44%,
-					rgba(255, 255, 255, 0.22) 62%,
-					rgba(255, 255, 255, 0.72) 80%,
-					rgba(255, 255, 255, 0.3) 100%
-				);
-				-webkit-background-clip: text;
-				background-clip: text;
+				/* See-through: the letters are drawn, not filled. Only the
+				   contour is inked and the ground carries on through the
+				   counters, which is why it sits over the picture without
+				   becoming a slab on top of it. */
+				color: rgba(255, 255, 255, 0.07);
+				-webkit-text-stroke: 1.1px rgba(255, 255, 255, 0.9);
 				/* Pressed. Casualte is a light face rather than a compressed
 				   one, so the squeeze has to do the work the weight used to:
 				   a tighter track and a taller stretch than a heavy grotesk
@@ -254,21 +245,22 @@ const CHANNELS = artDirection
 				transition: background 0.4s var(--ease), color 0.4s var(--ease), border-color 0.4s var(--ease);
 			}
 			/* Inverted on hover: the button fills and the type punches out. */
+			/* An invert, not a gradient: the pill simply swaps its ground
+			   for its ink. The wipe is a solid panel rising from the floor
+			   of the button, so the change has a direction without a haze. */
 			.go {
-				position: relative; overflow: hidden;
-				transition: border-color 0.4s var(--ease), color 0.4s var(--ease),
+				position: relative; overflow: hidden; isolation: isolate;
+				transition: color 0.42s var(--ease), border-color 0.42s var(--ease),
 					transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
 			}
-			/* Lit from where the cursor actually is, so the pill has a light
-			   source rather than a state. */
 			.go::before {
 				content: ''; position: absolute; inset: 0; z-index: -1;
-				background: radial-gradient(9rem 9rem at var(--bx, 50%) var(--by, 50%),
-					var(--hot), color-mix(in srgb, var(--hot) 45%, transparent) 42%, transparent 72%);
-				opacity: 0; transition: opacity 0.45s var(--ease);
+				background: var(--ink);
+				transform: translateY(101%);
+				transition: transform 0.46s cubic-bezier(0.22, 0.61, 0.36, 1);
 			}
-			.go:hover { border-color: var(--hot); color: #000; }
-			.go:hover::before { opacity: 1; }
+			.go:hover, .go:focus-visible { color: var(--bg); border-color: var(--ink); }
+			.go:hover::before, .go:focus-visible::before { transform: translateY(0); }
 
 			.hint {
 				text-align: center; font-family: var(--ui); font-size: clamp(0.62rem, 1.2vw, 0.74rem);
@@ -301,7 +293,20 @@ const CHANNELS = artDirection
 				font-size: clamp(0.82rem, 1.7vw, 1.05rem); letter-spacing: 0.18em;
 				color: #fff; text-decoration: none;
 			}
-			.mark i { font-style: normal; display: inline-block; min-width: 0.64em; text-align: center; }
+			/* Both glyphs sit in the same place and cross over. The X is not
+			   taken away before the A arrives, so the letter changes rather
+			   than blinking out and coming back as something else. */
+			.mark i {
+				font-style: normal; position: relative; display: inline-block;
+				min-width: 0.64em; text-align: center;
+			}
+			.mark i b {
+				font-weight: inherit; display: inline-block;
+				transition: opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+			}
+			.mark i b + b { position: absolute; left: 0; right: 0; opacity: 0; }
+			.mark i[data-on] b { opacity: 0; }
+			.mark i[data-on] b + b { opacity: 1; }
 			nav { display: flex; gap: clamp(0.8rem, 2.2vw, 1.8rem); }
 			/* No block and no roll. Two things happen, and both answer the
 			   cursor rather than merely noticing it.
@@ -423,7 +428,7 @@ const CHANNELS = artDirection
 
 		<div class="over">
 			<div class="row">
-				<a class="mark" href="#"><i>F</i><i data-slot>X</i><i>R</i><i data-slot>X</i><i>H</i></a>
+				<a class="mark" href="#"><i>F</i><i data-slot><b>X</b><b>A</b></i><i>R</i><i data-slot><b>X</b><b>A</b></i><i>H</i></a>
 				<nav>
 					<a href="/work" data-mag><span>Work</span><i aria-hidden="true"></i></a>
 					<a href="/about" data-mag><span>About</span><i aria-hidden="true"></i></a>
@@ -461,173 +466,13 @@ const CHANNELS = artDirection
 			const hint = document.querySelector('[data-hint]');
 			const panes = [...document.querySelectorAll('.pane--ch')];
 
-			// The mark's letters used to snap between X and A. They fade
-			// through instead, each a beat after the last.
+			// Both letters turn together and in place: X into A, A back into
+			// X, with neither absent in between.
 			const slots = [...document.querySelectorAll('[data-slot]')];
-			slots.forEach((s) => { s.style.transition = 'opacity 0.34s var(--ease)'; });
 			if (!still.matches) {
-				let flip = false;
 				setInterval(() => {
-					flip = !flip;
-					slots.forEach((s, i) =>
-						setTimeout(() => {
-							s.style.opacity = '0';
-							setTimeout(() => {
-								s.textContent = flip ? 'A' : 'X';
-								s.style.opacity = '1';
-							}, 340);
-						}, i * 260),
-					);
-				}, 5200);
-			}
-
-			// Static, drawn small and scaled up with pixelated rendering at
-			// about twelve frames a second. A full resolution noise field
-			// every frame costs far more and looks no better.
-			const sc = snow.getContext('2d');
-			const W = snow.width, H = snow.height;
-			function drawSnow() {
-				const img = sc.createImageData(W, H);
-				const d = img.data;
-				for (let i = 0; i < d.length; i += 4) {
-					const v = (Math.random() * 255) | 0;
-					d[i] = d[i + 1] = d[i + 2] = v;
-					d[i + 3] = 255;
-				}
-				sc.putImageData(img, 0, 0);
-			}
-			drawSnow();
-			if (!still.matches) setInterval(drawSnow, 80);
-
-			// The opening reel never goes through tune(), so size to it here.
-			const fit = () => {
-				if (!vid.videoWidth || !vid.videoHeight) return;
-				screen.style.setProperty('--arw', vid.videoWidth);
-				screen.style.setProperty('--arh', vid.videoHeight);
-			};
-			if (vid.readyState >= 1) fit();
-			else vid.addEventListener('loadedmetadata', fit, { once: true });
-
-			const HOME = '/video/home';
-			let current = HOME;
-			let changes = 0;
-
-			function tune(src, webm, opts = {}) {
-				if (current === src) return;
-				current = src;
-				screen.setAttribute('data-burst', '');
-				setTimeout(() => {
-					vid.innerHTML = '';
-					if (webm) {
-						const s = document.createElement('source');
-						s.src = src + '.webm'; s.type = 'video/webm'; vid.appendChild(s);
-					}
-					const m = document.createElement('source');
-					m.src = src + '.mp4'; m.type = 'video/mp4'; vid.appendChild(m);
-					vid.load();
-					const p = vid.play();
-					if (p) p.catch(() => {});
-					vid.addEventListener(
-						'loadedmetadata',
-						() => {
-							if (!vid.videoWidth || !vid.videoHeight) return;
-							screen.style.setProperty('--arw', vid.videoWidth);
-							screen.style.setProperty('--arh', vid.videoHeight);
-						},
-						{ once: true },
-					);
-					if (opts.n) osdN.textContent = 'CH ' + opts.n;
-					if (opts.title) title.textContent = opts.title;
-					screen.removeAttribute('data-burst');
-				}, still.matches ? 0 : 230);
-			}
-
-			// Whichever pane owns the middle of the screen is the one on air.
-			const io = new IntersectionObserver(
-				(es) => {
-					es.forEach((e) => {
-						if (!e.isIntersecting) return;
-						const p = e.target;
-						body.setAttribute('data-tv', '');
-						tune(p.dataset.src, p.dataset.webm === 'true', {
-							n: p.dataset.n,
-							title: p.dataset.title,
-						});
-						changes += 1;
-						// The prompt earns its place on the first channel and
-						// goes once you have proved you know how it works.
-						hint.toggleAttribute('data-show', changes < 2);
-					});
-				},
-				{ rootMargin: '-45% 0px -45% 0px' },
-			);
-			panes.forEach((p) => io.observe(p));
-
-			// Back at the top it is the home reel again, film only.
-			addEventListener('scroll', () => {
-				if (scrollY < innerHeight * 0.45 && body.hasAttribute('data-tv')) {
-					body.removeAttribute('data-tv');
-					hint.removeAttribute('data-show');
-					changes = 0;
-					tune(HOME, true);
-				}
-			}, { passive: true });
-
-			// ---- the role line ----
-			const ROLES = [
-				'Multidisciplinary designer', 'Graphic design', 'Branding', 'Art direction',
-				'Photography', 'Videography', 'CGI & AI content', 'Type & lettering',
-			];
-			const roleBox = document.querySelector('.role');
-			let roleEl = document.querySelector('[data-role]');
-
-			// A soft dissolve: the outgoing word lifts a hair and blurs away
-			// while the next one settles in out of its own blur. The lift is
-			// a quarter of an em, not a whole line — enough to read as
-			// movement, not so much that it reads as a slide.
-			const EASE = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
-			const OUT = [
-				{ opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' },
-				{ opacity: 0, transform: 'translateY(-0.22em)', filter: 'blur(4px)' },
-			];
-			const IN = [
-				{ opacity: 0, transform: 'translateY(0.22em)', filter: 'blur(4px)' },
-				{ opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' },
-			];
-
-			function sizeRole(text) {
-				const ghost = document.createElement('b');
-				ghost.className = 'is-ghost';
-				ghost.textContent = text;
-				roleBox.appendChild(ghost);
-				const w = ghost.getBoundingClientRect().width;
-				ghost.remove();
-				return w;
-			}
-
-			if (!still.matches) {
-				roleBox.style.width = sizeRole(ROLES[0]) + 'px';
-				let ri = 0;
-				setInterval(() => {
-					ri = (ri + 1) % ROLES.length;
-					const next = ROLES[ri];
-					const out = roleEl;
-					const inn = document.createElement('b');
-					inn.setAttribute('data-role', '');
-					inn.textContent = next;
-
-					out.classList.add('is-out');
-					roleBox.appendChild(inn);
-					// Width and type change together, on the same curve, so the
-					// line reads as one movement instead of two.
-					roleBox.style.width = sizeRole(next) + 'px';
-
-					out.animate(OUT, { duration: 700, easing: EASE, fill: 'forwards' });
-					inn.animate(IN, { duration: 700, delay: 180, easing: EASE, fill: 'both' });
-
-					roleEl = inn;
-					setTimeout(() => out.remove(), 960);
-				}, 4600);
+					slots.forEach((el) => el.toggleAttribute('data-on'));
+				}, 4200);
 			}
 
 			// ---- buttons ----
