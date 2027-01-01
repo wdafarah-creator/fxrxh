@@ -1,0 +1,280 @@
+---
+// About, in the language of the reference: one loud statement on the left,
+// the way in on the right. Farah's own words throughout. No rates.
+const CHIPS = ['identity', 'packaging', 'type design', 'art direction', 'photography', 'CGI & AI content', 'social'];
+const FOUND = ['Instagram', 'A referral', 'Google', 'Saw the work somewhere', 'We have met'];
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>About — Farah Awada</title>
+		<style>
+			:root {
+				--bg: #151515;
+				--ink: #f4f3f1;
+				--dim: #8d8b88;
+				--line: #35332f;
+				--accent: #ff3b2f;
+				--ease: cubic-bezier(0.32, 0.08, 0.24, 1);
+			}
+			[data-light] {
+				--bg: #f4f3f1;
+				--ink: #151515;
+				--dim: #74726e;
+				--line: #cfcdc8;
+			}
+			* { box-sizing: border-box; }
+			html { scroll-behavior: smooth; }
+			body {
+				margin: 0; min-height: 100%;
+				background: var(--bg); color: var(--ink);
+				font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+				-webkit-font-smoothing: antialiased;
+				transition: background 0.5s var(--ease), color 0.5s var(--ease);
+			}
+
+			.bar {
+				display: flex; align-items: center; justify-content: space-between;
+				gap: 1.5rem; padding: 1.5rem clamp(1.2rem, 4vw, 3.4rem);
+			}
+			.wm {
+				display: flex; align-items: center; gap: 0.9rem;
+				font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+				font-size: 0.95rem; letter-spacing: 0.1em; color: var(--ink); text-decoration: none;
+			}
+			.wm i { font-style: normal; display: inline-block; min-width: 0.64em; text-align: center; }
+			.sw {
+				appearance: none; border: 0; cursor: pointer; padding: 0;
+				width: 2.4rem; height: 1.25rem; border-radius: 1rem;
+				background: var(--ink); position: relative;
+			}
+			.sw::after {
+				content: ''; position: absolute; top: 0.18rem; left: 0.2rem;
+				width: 0.89rem; height: 0.89rem; border-radius: 50%;
+				background: var(--bg); transition: transform 0.35s var(--ease);
+			}
+			[data-light] .sw::after { transform: translateX(1.1rem); }
+			.bar nav { display: flex; gap: clamp(1rem, 2.6vw, 2.2rem); }
+			.bar nav a {
+				color: var(--ink); text-decoration: none;
+				font-size: clamp(0.95rem, 1.6vw, 1.2rem); font-weight: 500;
+			}
+			.bar nav a:hover { color: var(--accent); }
+			.bar nav a[aria-current] { text-decoration: line-through; opacity: 0.55; }
+
+			.wrap {
+				display: grid; gap: clamp(2.5rem, 6vw, 6rem);
+				grid-template-columns: 1fr;
+				padding: clamp(1.5rem, 4vw, 3.4rem) clamp(1.2rem, 4vw, 3.4rem) 3rem;
+				align-items: start;
+			}
+			@media (min-width: 980px) { .wrap { grid-template-columns: 1.02fr 1fr; } }
+
+			.say {
+				margin: 0;
+				font-size: clamp(2.9rem, 7.4vw, 6.4rem);
+				font-weight: 700; line-height: 0.88; letter-spacing: -0.045em;
+			}
+			.say em { font-style: normal; color: var(--accent); }
+			.sub {
+				margin: clamp(1.4rem, 3vw, 2.4rem) 0 0;
+				max-width: 30ch;
+				font-size: clamp(1.05rem, 1.9vw, 1.45rem);
+				line-height: 1.3; font-weight: 500; letter-spacing: -0.012em;
+			}
+			.sub + .sub { margin-top: 1rem; color: var(--dim); font-weight: 400; font-size: 1rem; max-width: 36ch; }
+
+			.write { margin-top: clamp(2.4rem, 6vw, 5rem); }
+			.write span {
+				display: block; font-size: 0.68rem; letter-spacing: 0.16em;
+				text-transform: uppercase; color: var(--dim); margin-bottom: 0.7rem;
+			}
+			.write a {
+				display: block; color: var(--ink); text-decoration: none;
+				font-size: clamp(1.05rem, 1.9vw, 1.35rem); font-weight: 500;
+			}
+			.write a:hover { color: var(--accent); }
+
+			/* ---- the form ---- */
+			.f { display: grid; gap: clamp(1.5rem, 3vw, 2.3rem); }
+			.row { display: grid; gap: clamp(1.5rem, 3vw, 2.3rem); }
+			@media (min-width: 620px) { .row { grid-template-columns: 1fr 1fr; } }
+			.fld label {
+				display: block; font-size: 0.68rem; letter-spacing: 0.16em;
+				text-transform: uppercase; color: var(--dim); margin-bottom: 0.6rem;
+			}
+			.fld input, .fld textarea, .fld select {
+				width: 100%; background: transparent; color: var(--ink);
+				border: 0; border-bottom: 1px solid var(--line);
+				padding: 0.2rem 0 0.7rem; font: inherit;
+				font-size: clamp(1.15rem, 2.2vw, 1.6rem); font-weight: 500;
+				letter-spacing: -0.015em;
+				transition: border-color 0.3s var(--ease);
+			}
+			.fld textarea { resize: none; min-height: 3.4rem; line-height: 1.25; }
+			.fld input::placeholder, .fld textarea::placeholder { color: var(--dim); opacity: 0.75; }
+			.fld input:focus, .fld textarea:focus, .fld select:focus {
+				outline: none; border-bottom-color: var(--accent);
+			}
+			.fld select { appearance: none; cursor: pointer; }
+
+			.chips { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+			.chip {
+				appearance: none; cursor: pointer; font: inherit;
+				background: transparent; color: var(--ink);
+				border: 1px solid var(--line); border-radius: 2rem;
+				padding: 0.55rem 1.15rem;
+				font-size: clamp(0.95rem, 1.6vw, 1.15rem); font-weight: 500;
+				letter-spacing: -0.01em;
+				transition: background 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
+			}
+			.chip:hover { border-color: var(--ink); }
+			.chip[aria-pressed='true'] {
+				background: var(--accent); border-color: var(--accent); color: #fff;
+			}
+
+			.send {
+				display: flex; align-items: flex-end; justify-content: space-between;
+				gap: 1.5rem; flex-wrap: wrap; margin-top: 0.8rem;
+			}
+			.send p { margin: 0; max-width: 26ch; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); line-height: 1.7; }
+			.go {
+				appearance: none; border: 0; background: transparent; cursor: pointer;
+				color: var(--ink); font: inherit;
+				font-size: clamp(2.6rem, 6vw, 4.6rem); font-weight: 700;
+				letter-spacing: -0.045em; line-height: 0.9;
+				display: inline-flex; align-items: center; gap: 0.3em;
+				transition: color 0.3s var(--ease);
+			}
+			.go svg { width: 0.62em; height: 0.62em; overflow: visible; }
+			.go svg path { stroke: currentColor; stroke-width: 1.6; fill: none; }
+			.go:hover { color: var(--accent); }
+			.go:hover svg { animation: nudge 0.5s var(--ease); }
+			@keyframes nudge { 50% { transform: translateX(0.18em); } }
+			.go[disabled] { opacity: 0.35; cursor: not-allowed; }
+
+			.note {
+				margin: 0; padding: 0 clamp(1.2rem, 4vw, 3.4rem) 2.5rem;
+				font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim);
+			}
+			@media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; animation: none !important; } }
+		</style>
+	</head>
+	<body>
+		<header class="bar">
+			<a class="wm" href="#">
+				<span><i>F</i><i data-slot>X</i><i>R</i><i data-slot>X</i><i>H</i></span>
+				<button class="sw" type="button" data-theme aria-label="Switch theme"></button>
+			</a>
+			<nav>
+				<a href="#">work</a>
+				<a href="#" aria-current="page">about</a>
+				<a href="#">rates</a>
+			</nav>
+		</header>
+
+		<div class="wrap">
+			<div>
+				<h1 class="say">Let's create <em>something</em> together.</h1>
+				<p class="sub">
+					Farah Awada — multidisciplinary designer working across graphic design, art
+					direction, photography, videography, illustration and CGI.
+				</p>
+				<p class="sub">
+					Directing and editing AI-generated content and CGI video alongside work shot on
+					camera. Based in Spain &amp; wherever the work takes me.
+				</p>
+
+				<div class="write">
+					<span>Or just write</span>
+					<a href="mailto:farah@fxrxh.com">farah@fxrxh.com</a>
+					<a href="https://instagram.com/02fwa" target="_blank" rel="noopener noreferrer">@02fwa</a>
+				</div>
+			</div>
+
+			<form class="f" data-form novalidate>
+				<div class="row">
+					<div class="fld">
+						<label for="n">Name</label>
+						<input id="n" name="name" placeholder="your name" autocomplete="name" required />
+					</div>
+					<div class="fld">
+						<label for="e">Email</label>
+						<input id="e" name="email" type="email" placeholder="you@studio.com" autocomplete="email" required />
+					</div>
+				</div>
+
+				<div class="fld">
+					<label for="c">Company / brand</label>
+					<input id="c" name="company" placeholder="who's it for" autocomplete="organization" />
+				</div>
+
+				<div class="fld">
+					<label>I need help with</label>
+					<div class="chips">
+						{CHIPS.map((c) => <button class="chip" type="button" aria-pressed="false" data-chip>{c}</button>)}
+					</div>
+				</div>
+
+				<div class="fld">
+					<label for="h">How did you find me?</label>
+					<select id="h" name="found">
+						<option value="">pick one</option>
+						{FOUND.map((f) => <option value={f}>{f}</option>)}
+					</select>
+				</div>
+
+				<div class="fld">
+					<label for="s">The story</label>
+					<textarea id="s" name="story" rows="2" placeholder="what you're building, and when"></textarea>
+				</div>
+
+				<div class="send">
+					<p>Based in Spain &amp; wherever the work takes me</p>
+					<button class="go" type="submit">
+						send
+						<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" /></svg>
+					</button>
+				</div>
+			</form>
+		</div>
+
+		<p class="note">Direction only — the form does not send anywhere yet.</p>
+
+		<script>
+			const still = matchMedia('(prefers-reduced-motion: reduce)');
+			const slots = [...document.querySelectorAll('[data-slot]')];
+			if (!still.matches) {
+				let on = false;
+				setInterval(() => {
+					on = !on;
+					slots.forEach((s, i) => setTimeout(() => { s.textContent = on ? 'A' : 'X'; }, i * 150));
+				}, 3400);
+			}
+
+			const root = document.documentElement;
+			document.querySelector('[data-theme]').addEventListener('click', (e) => {
+				e.preventDefault();
+				root.toggleAttribute('data-light');
+			});
+
+			document.querySelectorAll('[data-chip]').forEach((c) =>
+				c.addEventListener('click', () =>
+					c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')),
+				),
+			);
+
+			// Nothing is wired to a backend, so say so rather than pretend.
+			document.querySelector('[data-form]').addEventListener('submit', (e) => {
+				e.preventDefault();
+				const btn = e.target.querySelector('.go');
+				const was = btn.firstChild.textContent;
+				btn.firstChild.textContent = 'not wired up yet ';
+				setTimeout(() => { btn.firstChild.textContent = was; }, 1800);
+			});
+		</script>
+	</body>
+</html>

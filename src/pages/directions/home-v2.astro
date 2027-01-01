@@ -1,0 +1,428 @@
+---
+// Four interactive home pages, in the same language as the About: near
+// black, tight heavy type, one red accent, chip and toggle UI.
+import { graphicProjects } from '../../data/graphic.js';
+
+const CLIPS = [
+	{ f: 'fjaka', label: 'Art direction', webm: true },
+	{ f: 'crumb-cult-reel', label: 'Branding', webm: true },
+	{ f: 'tribe-animated', label: 'Motion', webm: true },
+	{ f: 'apocalypse', label: 'CGI', webm: true },
+	{ f: 'perspective-is-everything', label: 'Photography', webm: true },
+];
+const TAGS = ['Branding', 'Packaging', 'Type', 'Illustration', 'Print', 'Art direction'];
+const tagsFor = (p) => {
+	const s = (p.scope || '').toLowerCase();
+	const out = TAGS.filter((t) => s.includes(t.toLowerCase()));
+	return out.length ? out : ['Branding'];
+};
+const GRID = graphicProjects.map((p) => ({
+	slug: p.slug, title: p.title, cover: p.cover, tags: tagsFor(p),
+}));
+const DOORS = [
+	{ t: 'Graphic design', s: 'Identity, packaging, editorial and type', clip: 'crumb-cult-reel', webm: true },
+	{ t: 'Art direction', s: 'Events, campaigns and the people in them', clip: 'fjaka', webm: true },
+	{ t: 'Photography', s: 'Shot on a Sony A7 III, wherever the work is', clip: 'perspective-is-everything', webm: true },
+	{ t: 'CGI & AI', s: 'Directed and edited, not prompted and posted', clip: 'apocalypse', webm: true },
+	{ t: 'Motion', s: 'Posters that move, and the ones that do not', clip: 'tribe-animated', webm: true },
+];
+const MODES = [
+	{ id: 'centre', n: '01', name: 'Centre', line: 'The reel kept small in the middle. Flat ground or polished silver \u2014 switch it with G.' },
+	{ id: 'sorter', n: '02', name: 'Sorter', line: 'The home page asks what you need and shows only that. The most useful of the four.' },
+	{ id: 'lens', n: '03', name: 'Lens', line: 'One held headline. Your cursor is a lens, and the work is underneath it.' },
+	{ id: 'doors', n: '04', name: 'Doors', line: 'Five ways in. Whichever you touch takes over the screen behind the words.' },
+];
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>Home — four ways</title>
+		<style>
+			:root {
+				--bg: #151515; --ink: #f4f3f1; --dim: #8d8b88;
+				--line: #35332f; --accent: #ff3b2f;
+				--ease: cubic-bezier(0.32, 0.08, 0.24, 1); --t: 0.7s;
+			}
+			* { box-sizing: border-box; }
+			html, body {
+				margin: 0; height: 100%; overflow: hidden;
+				background: var(--bg); color: var(--ink);
+				font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+				-webkit-font-smoothing: antialiased;
+			}
+			.slab { position: fixed; inset: 0; }
+			.slab[hidden] { display: none; }
+
+			.bar {
+				position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+				display: flex; align-items: center; justify-content: space-between;
+				gap: 1.5rem; padding: 1.4rem clamp(1.2rem, 4vw, 3.2rem);
+				pointer-events: none; mix-blend-mode: difference;
+			}
+			.bar a { pointer-events: auto; color: #fff; text-decoration: none; }
+			.wm { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 0.92rem; letter-spacing: 0.1em; }
+			.wm i { font-style: normal; display: inline-block; min-width: 0.64em; text-align: center; }
+			.bar nav { display: flex; gap: clamp(0.9rem, 2.4vw, 2rem); }
+			.bar nav a { font-size: clamp(0.9rem, 1.5vw, 1.1rem); font-weight: 500; }
+
+			/* ---- 01 centre ---- */
+			.ce { display: grid; place-items: center; }
+			.ce__ground { position: absolute; inset: 0; background: var(--bg); transition: opacity var(--t) var(--ease); }
+			/* Polished silver: a smooth, low-contrast mirror. No banding, no
+			   grain, no colour \u2014 it should look wiped, not printed. */
+			.ce__silver {
+				position: absolute; inset: 0; opacity: 0;
+				transition: opacity var(--t) var(--ease);
+				background:
+					radial-gradient(120% 90% at calc(var(--gx, 50) * 1%) calc(var(--gy, 40) * 1%),
+						rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 55%),
+					linear-gradient(168deg, #9fa6ad 0%, #e8ebee 18%, #b4bbc1 34%,
+						#f3f5f7 52%, #a9b0b7 70%, #dfe3e7 86%, #959ca3 100%);
+			}
+			[data-ground='silver'] .ce__silver { opacity: 1; }
+			[data-ground='silver'] .ce { --ink: #151515; color: #151515; }
+			.ce__card {
+				position: relative; z-index: 2;
+				width: min(30vw, 42vh); aspect-ratio: 9 / 16;
+				border-radius: 0.3rem; overflow: hidden; background: #000;
+				box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.45);
+				transition: transform 0.5s var(--ease);
+			}
+			.ce__card video { width: 100%; height: 100%; object-fit: cover; display: block; }
+			.ce__name {
+				position: absolute; z-index: 3; left: 0; right: 0; top: 50%;
+				transform: translateY(-50%); margin: 0; text-align: center;
+				font-size: clamp(3rem, 11vw, 10rem); font-weight: 700;
+				letter-spacing: -0.055em; line-height: 0.85; pointer-events: none;
+				mix-blend-mode: exclusion; color: #fff;
+			}
+			.ce__row {
+				position: absolute; z-index: 4; left: 0; right: 0; bottom: clamp(4.5rem, 10vh, 7rem);
+				display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem;
+			}
+			.ce__row button {
+				appearance: none; cursor: pointer; font: inherit; color: inherit;
+				background: transparent; border: 1px solid currentColor; border-radius: 2rem;
+				padding: 0.42rem 1rem; font-size: 0.85rem; font-weight: 500; opacity: 0.55;
+				transition: opacity 0.3s var(--ease), background 0.3s var(--ease), color 0.3s var(--ease);
+			}
+			.ce__row button:hover { opacity: 1; }
+			.ce__row button[aria-current='true'] { opacity: 1; background: var(--accent); border-color: var(--accent); color: #fff; }
+
+			/* ---- 02 sorter ---- */
+			.so { display: grid; grid-template-rows: auto auto 1fr; padding: clamp(5rem, 12vh, 8rem) clamp(1.2rem, 4vw, 3.2rem) 6rem; gap: 1.5rem; }
+			.so h1 { margin: 0; font-size: clamp(2.2rem, 6vw, 5rem); font-weight: 700; letter-spacing: -0.045em; line-height: 0.9; }
+			.so h1 em { font-style: normal; color: var(--accent); }
+			.so__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+			.so__chips button {
+				appearance: none; cursor: pointer; font: inherit; color: var(--ink);
+				background: transparent; border: 1px solid var(--line); border-radius: 2rem;
+				padding: 0.5rem 1.1rem; font-size: clamp(0.88rem, 1.4vw, 1.05rem); font-weight: 500;
+				transition: background 0.3s var(--ease), border-color 0.3s var(--ease), color 0.3s var(--ease);
+			}
+			.so__chips button:hover { border-color: var(--ink); }
+			.so__chips button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+			.so__count { margin-left: auto; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+			.so__grid {
+				display: grid; gap: 0.6rem; overflow-y: auto; align-content: start;
+				grid-template-columns: repeat(auto-fill, minmax(clamp(8rem, 13vw, 12rem), 1fr));
+			}
+			.so__i {
+				position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #0c0c0c;
+				text-decoration: none; color: #fff;
+				transition: opacity 0.4s var(--ease), filter 0.4s var(--ease);
+			}
+			.so__i img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s var(--ease); }
+			.so__i:hover img { transform: scale(1.04); }
+			.so__i span {
+				position: absolute; left: 0; right: 0; bottom: 0; padding: 0.55rem 0.6rem;
+				font-size: 0.76rem; font-weight: 600; letter-spacing: -0.01em;
+				background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+			}
+			.so__i[data-off] { opacity: 0.12; filter: grayscale(1); pointer-events: none; }
+
+			/* ---- 03 lens ---- */
+			.le { display: grid; place-items: center; cursor: none; }
+			.le video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+			.le__veil {
+				position: absolute; inset: 0; background: var(--bg);
+				-webkit-mask-image: radial-gradient(circle at var(--lx, -999px) var(--ly, -999px),
+					transparent 0 var(--lr, 0px), #000 calc(var(--lr, 0px) + 1px));
+				mask-image: radial-gradient(circle at var(--lx, -999px) var(--ly, -999px),
+					transparent 0 var(--lr, 0px), #000 calc(var(--lr, 0px) + 1px));
+			}
+			.le__ring {
+				position: absolute; width: calc(var(--lr, 0px) * 2); height: calc(var(--lr, 0px) * 2);
+				left: var(--lx, -999px); top: var(--ly, -999px); transform: translate(-50%, -50%);
+				border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 50%; pointer-events: none;
+			}
+			.le__name {
+				position: relative; z-index: 3; margin: 0; text-align: center; pointer-events: none;
+				font-size: clamp(2.6rem, 9.5vw, 9rem); font-weight: 700;
+				letter-spacing: -0.055em; line-height: 0.85; mix-blend-mode: difference; color: #fff;
+			}
+			.le__hint { position: absolute; bottom: clamp(4.5rem, 10vh, 7rem); z-index: 3; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+
+			/* ---- 04 doors ---- */
+			.do { display: grid; align-content: center; padding: 0 clamp(1.2rem, 4vw, 3.2rem); }
+			.do video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s var(--ease); }
+			.do video[data-on] { opacity: 0.5; }
+			.do__scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,10,.92), rgba(10,10,10,.5)); }
+			.do__list { position: relative; z-index: 3; margin: 0; padding: 0; list-style: none; }
+			.do__list a {
+				display: flex; align-items: baseline; gap: clamp(0.8rem, 2vw, 1.8rem);
+				padding: clamp(0.3rem, 1.1vh, 0.7rem) 0; color: var(--ink); text-decoration: none;
+				font-size: clamp(1.9rem, 5.4vw, 4.4rem); font-weight: 700;
+				letter-spacing: -0.045em; line-height: 1;
+				transition: color 0.35s var(--ease), opacity 0.35s var(--ease);
+			}
+			.do__list small {
+				font-size: clamp(0.62rem, 1.1vw, 0.78rem); font-weight: 400; letter-spacing: 0.02em;
+				color: var(--dim); opacity: 0; transform: translateX(-0.4rem);
+				transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+				white-space: nowrap;
+			}
+			.do__list:hover a { opacity: 0.38; }
+			.do__list a:hover { opacity: 1; color: var(--accent); }
+			.do__list a:hover small { opacity: 1; transform: none; color: var(--ink); }
+
+			/* ---- chooser ---- */
+			.rail {
+				position: fixed; left: 50%; bottom: 1.3rem; z-index: 50; transform: translateX(-50%);
+				display: grid; gap: 0.4rem; justify-items: center;
+				padding: 0.55rem 0.75rem; border-radius: 0.8rem;
+				background: rgba(8, 8, 8, 0.88); color: #fff; backdrop-filter: blur(14px);
+				max-width: calc(100vw - 1.4rem); opacity: 0.26; transition: opacity 0.3s var(--ease);
+			}
+			.rail:hover, .rail:focus-within { opacity: 1; }
+			.rail__set { display: flex; gap: 0.18rem; }
+			.rail button {
+				appearance: none; border: 0; background: transparent; color: inherit; font: inherit;
+				cursor: pointer; display: grid; gap: 0.08rem; justify-items: center;
+				padding: 0.3rem 0.8rem; border-radius: 0.55rem; line-height: 1.1;
+			}
+			.rail button em { font-style: normal; font-size: 0.52rem; letter-spacing: 0.12em; opacity: 0.55; }
+			.rail button b { font-size: 0.8rem; font-weight: 600; }
+			.rail button[aria-current='true'] { background: var(--accent); color: #fff; }
+			.rail__line { margin: 0; max-width: 31rem; text-align: center; font-size: 0.66rem; opacity: 0.6; line-height: 1.4; }
+			@media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+		</style>
+	</head>
+	<body>
+		<header class="bar">
+			<a class="wm" href="#"><i>F</i><i data-slot>X</i><i>R</i><i data-slot>X</i><i>H</i></a>
+			<nav><a href="#">work</a><a href="#">about</a><a href="#">rates</a></nav>
+		</header>
+
+		<!-- 01 -->
+		<section class="slab ce" data-m="centre" hidden>
+			<div class="ce__ground"></div>
+			<div class="ce__silver"></div>
+			<h1 class="ce__name">FARAH<br />AWADA</h1>
+			<figure class="ce__card" data-card style="margin:0">
+				<video muted loop playsinline preload="none" data-src="/video/home" data-webm="true"></video>
+			</figure>
+			<div class="ce__row">
+				{CLIPS.map((c, i) => <button type="button" data-clip={`/video/work/${c.f}`} data-webm={String(c.webm)} aria-current={i === 0 ? 'true' : 'false'}>{c.label}</button>)}
+			</div>
+		</section>
+
+		<!-- 02 -->
+		<section class="slab so" data-m="sorter" hidden>
+			<h1>What do you <em>need</em>?</h1>
+			<div class="so__chips">
+				{TAGS.map((t) => <button type="button" data-tag={t} aria-pressed="false">{t}</button>)}
+				<span class="so__count" data-count></span>
+			</div>
+			<div class="so__grid">
+				{
+					GRID.map((p) => (
+						<a class="so__i" href={`/work/graphic-design/${p.slug}`} data-tags={p.tags.join('|')}>
+							<img src={`/img/work/${p.slug}/${p.cover}`} alt="" loading="lazy" decoding="async" />
+							<span>{p.title}</span>
+						</a>
+					))
+				}
+			</div>
+		</section>
+
+		<!-- 03 -->
+		<section class="slab le" data-m="lens" hidden>
+			<video muted loop playsinline preload="none" data-src="/video/work/fjaka" data-webm="true"></video>
+			<div class="le__veil" data-veil></div>
+			<div class="le__ring" data-ring></div>
+			<h1 class="le__name">FARAH<br />AWADA</h1>
+			<p class="le__hint">Move to look — click to change the cut</p>
+		</section>
+
+		<!-- 04 -->
+		<section class="slab do" data-m="doors" hidden>
+			{DOORS.map((d, i) => <video muted loop playsinline preload="none" data-src={`/video/work/${d.clip}`} data-webm={String(d.webm)} data-door={i}></video>)}
+			<div class="do__scrim"></div>
+			<ul class="do__list">
+				{DOORS.map((d, i) => <li><a href="#" data-door={i}>{d.t}<small>{d.s}</small></a></li>)}
+			</ul>
+		</section>
+
+		<nav class="rail" aria-label="Choose a direction">
+			<div class="rail__set">
+				{MODES.map((m) => <button type="button" data-go={m.id}><em>{m.n}</em><b>{m.name}</b></button>)}
+			</div>
+			<p class="rail__line"></p>
+		</nav>
+
+		<script define:vars={{ MODES }} is:inline>window.__H2 = { modes: MODES };</script>
+
+		<script>
+			const DATA = window.__H2;
+			const still = matchMedia('(prefers-reduced-motion: reduce)');
+			const slabs = [...document.querySelectorAll('.slab')];
+			const ids = slabs.map((s) => s.dataset.m);
+			const root = document.documentElement;
+
+			function load(v) {
+				if (v.dataset.on) return;
+				v.dataset.on = '1';
+				const b = v.dataset.src;
+				if (v.dataset.webm === 'true') {
+					const s = document.createElement('source');
+					s.src = b + '.webm'; s.type = 'video/webm'; v.appendChild(s);
+				}
+				const m = document.createElement('source');
+				m.src = b + '.mp4'; m.type = 'video/mp4'; v.appendChild(m);
+				v.load();
+			}
+			const play = (v) => { load(v); const p = v.play(); if (p) p.catch(() => {}); };
+
+			const slots = [...document.querySelectorAll('[data-slot]')];
+			if (!still.matches) {
+				let on = false;
+				setInterval(() => {
+					on = !on;
+					slots.forEach((s, i) => setTimeout(() => { s.textContent = on ? 'A' : 'X'; }, i * 150));
+				}, 3400);
+			}
+
+			// ---- 01 centre ----
+			const ce = document.querySelector('[data-m="centre"]');
+			const card = document.querySelector('[data-card]');
+			const cardV = card.querySelector('video');
+			ce.querySelectorAll('.ce__row button').forEach((b) =>
+				b.addEventListener('click', () => {
+					ce.querySelectorAll('.ce__row button').forEach((x) => x.setAttribute('aria-current', String(x === b)));
+					cardV.innerHTML = '';
+					delete cardV.dataset.on;
+					cardV.dataset.src = b.dataset.clip;
+					cardV.dataset.webm = b.dataset.webm;
+					play(cardV);
+				}),
+			);
+			// The card leans toward the cursor and the silver catches it.
+			ce.addEventListener('pointermove', (e) => {
+				const x = e.clientX / innerWidth, y = e.clientY / innerHeight;
+				ce.style.setProperty('--gx', (x * 100).toFixed(1));
+				ce.style.setProperty('--gy', (y * 100).toFixed(1));
+				card.style.transform = `perspective(900px) rotateY(${(x - 0.5) * 9}deg) rotateX(${(0.5 - y) * 7}deg)`;
+			});
+			ce.addEventListener('pointerleave', () => { card.style.transform = ''; });
+
+			// ---- 02 sorter ----
+			const items = [...document.querySelectorAll('.so__i')];
+			const countEl = document.querySelector('[data-count]');
+			function sort() {
+				const on = [...document.querySelectorAll('[data-tag][aria-pressed="true"]')].map((b) => b.dataset.tag);
+				let n = 0;
+				items.forEach((it) => {
+					const tags = it.dataset.tags.split('|');
+					const hit = !on.length || on.some((t) => tags.includes(t));
+					it.toggleAttribute('data-off', !hit);
+					if (hit) n++;
+				});
+				countEl.textContent = on.length ? `${n} of ${items.length}` : `${items.length} projects`;
+			}
+			document.querySelectorAll('[data-tag]').forEach((b) =>
+				b.addEventListener('click', () => {
+					b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+					sort();
+				}),
+			);
+			sort();
+
+			// ---- 03 lens ----
+			const le = document.querySelector('[data-m="lens"]');
+			const veil = document.querySelector('[data-veil]');
+			const ring = document.querySelector('[data-ring]');
+			const leV = le.querySelector('video');
+			const CUTS = ['/video/work/fjaka', '/video/work/apocalypse', '/video/work/crumb-cult-reel', '/video/work/tribe-animated'];
+			let cut = 0;
+			const R = 165;
+			le.addEventListener('pointermove', (e) => {
+				[veil, ring].forEach((el) => {
+					el.style.setProperty('--lx', e.clientX + 'px');
+					el.style.setProperty('--ly', e.clientY + 'px');
+					el.style.setProperty('--lr', R + 'px');
+				});
+			});
+			le.addEventListener('pointerleave', () => [veil, ring].forEach((el) => el.style.setProperty('--lr', '0px')));
+			le.addEventListener('click', () => {
+				cut = (cut + 1) % CUTS.length;
+				leV.innerHTML = '';
+				delete leV.dataset.on;
+				leV.dataset.src = CUTS[cut];
+				leV.dataset.webm = 'true';
+				play(leV);
+			});
+
+			// ---- 04 doors ----
+			const doSlab = document.querySelector('[data-m="doors"]');
+			const doVids = [...doSlab.querySelectorAll('video[data-door]')];
+			doSlab.querySelectorAll('a[data-door]').forEach((a) =>
+				a.addEventListener('pointerenter', () => {
+					const i = Number(a.dataset.door);
+					doVids.forEach((v, k) => {
+						if (k === i) { play(v); v.setAttribute('data-on', ''); }
+						else { v.removeAttribute('data-on'); setTimeout(() => { if (!v.hasAttribute('data-on')) v.pause(); }, 650); }
+					});
+				}),
+			);
+
+			// ---- switching ----
+			let at = 0;
+			function show(i) {
+				at = i;
+				slabs.forEach((s, k) => {
+					const on = k === i;
+					if (!on && !s.hidden) s.querySelectorAll('video').forEach((v) => v.pause());
+					s.hidden = !on;
+				});
+				document.querySelectorAll('[data-go]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.go === ids[i])));
+				document.querySelector('.rail__line').textContent = DATA.modes[i].line;
+				history.replaceState(null, '', '#' + ids[i]);
+				const id = ids[i];
+				if (id === 'centre') play(cardV);
+				if (id === 'lens') play(leV);
+				if (id === 'doors') { doVids.forEach((v) => v.removeAttribute('data-on')); play(doVids[0]); doVids[0].setAttribute('data-on', ''); }
+			}
+			document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => show(ids.indexOf(b.dataset.go))));
+			addEventListener('keydown', (e) => {
+				const n = Number(e.key);
+				if (n >= 1 && n <= ids.length) show(n - 1);
+				if (e.key === 'ArrowRight') show((at + 1) % ids.length);
+				if (e.key === 'ArrowLeft') show((at - 1 + ids.length) % ids.length);
+				if (e.key.toLowerCase() === 'g') {
+					root.setAttribute('data-ground', root.getAttribute('data-ground') === 'silver' ? 'flat' : 'silver');
+				}
+			});
+			addEventListener('hashchange', () => {
+				const i = ids.indexOf(location.hash.replace('#', ''));
+				if (i >= 0 && i !== at) show(i);
+			});
+			const want = ids.indexOf(location.hash.replace('#', ''));
+			show(want < 0 ? 0 : want);
+			window.__H = { show, ids, sort };
+		</script>
+	</body>
+</html>
