@@ -193,7 +193,21 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 				font-size: clamp(0.72rem, 1.4vw, 0.82rem); letter-spacing: 0.1em; text-transform: uppercase;
 				transition: background 0.34s var(--ease), color 0.34s var(--ease), border-color 0.34s var(--ease);
 			}
-			.send:hover { background: var(--hot); border-color: var(--hot); color: #000; }
+			.send {
+				position: relative; overflow: hidden; isolation: isolate;
+				transition: border-color 0.4s var(--ease), color 0.4s var(--ease),
+					transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+			}
+			/* Lit from where the cursor is, so it has a light source rather
+			   than an on state. */
+			.send::before {
+				content: ''; position: absolute; inset: 0; z-index: -1;
+				background: radial-gradient(9rem 9rem at var(--bx, 50%) var(--by, 50%),
+					var(--hot), color-mix(in srgb, var(--hot) 45%, transparent) 42%, transparent 72%);
+				opacity: 0; transition: opacity 0.45s var(--ease);
+			}
+			.send:hover { border-color: var(--hot); color: #000; }
+			.send:hover::before { opacity: 1; }
 			.note { margin-top: 0.9rem; font-size: 0.74rem; opacity: 0.4; max-width: 40ch; line-height: 1.5; }
 
 			@media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
@@ -306,6 +320,20 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 			}
 			document.querySelector('[data-invert]').addEventListener('click', () => {
 				document.body.toggleAttribute('data-inv');
+			});
+
+			// The button leans toward the pointer and carries its light with
+			// it: far enough to feel alive, not far enough to look loose.
+			document.querySelectorAll('.send').forEach((go) => {
+				go.addEventListener('pointermove', (e) => {
+					const r = go.getBoundingClientRect();
+					go.style.setProperty('--bx', `${e.clientX - r.left}px`);
+					go.style.setProperty('--by', `${e.clientY - r.top}px`);
+					const dx = e.clientX - (r.left + r.width / 2);
+					const dy = e.clientY - (r.top + r.height / 2);
+					go.style.transform = `translate(${(dx * 0.14).toFixed(2)}px, ${(dy * 0.22).toFixed(2)}px)`;
+				});
+				go.addEventListener('pointerleave', () => { go.style.transform = ''; });
 			});
 
 			// One group on show at a time, so the list never crowds the page.

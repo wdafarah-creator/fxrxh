@@ -254,7 +254,21 @@ const CHANNELS = artDirection
 				transition: background 0.4s var(--ease), color 0.4s var(--ease), border-color 0.4s var(--ease);
 			}
 			/* Inverted on hover: the button fills and the type punches out. */
-			.go:hover { background: var(--hot); border-color: var(--hot); color: #000; }
+			.go {
+				position: relative; overflow: hidden;
+				transition: border-color 0.4s var(--ease), color 0.4s var(--ease),
+					transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+			}
+			/* Lit from where the cursor actually is, so the pill has a light
+			   source rather than a state. */
+			.go::before {
+				content: ''; position: absolute; inset: 0; z-index: -1;
+				background: radial-gradient(9rem 9rem at var(--bx, 50%) var(--by, 50%),
+					var(--hot), color-mix(in srgb, var(--hot) 45%, transparent) 42%, transparent 72%);
+				opacity: 0; transition: opacity 0.45s var(--ease);
+			}
+			.go:hover { border-color: var(--hot); color: #000; }
+			.go:hover::before { opacity: 1; }
 
 			.hint {
 				text-align: center; font-family: var(--ui); font-size: clamp(0.62rem, 1.2vw, 0.74rem);
@@ -289,38 +303,51 @@ const CHANNELS = artDirection
 			}
 			.mark i { font-style: normal; display: inline-block; min-width: 0.64em; text-align: center; }
 			nav { display: flex; gap: clamp(0.8rem, 2.2vw, 1.8rem); }
-			/* No block. The word rolls: it lifts out of its own box while a
-			   pink copy of it rises into the gap, and a hairline draws in
-			   underneath. The mask is what keeps both halves inside the
-			   slot so nothing is seen arriving. */
+			/* No block and no roll. Two things happen, and both answer the
+			   cursor rather than merely noticing it.
+
+			   The label is magnetic: it leans toward the pointer while it is
+			   near and releases when it goes. And the rule underneath grows
+			   outward from the exact point the cursor crossed the word, then
+			   retracts to wherever it leaves — so the mark is drawn by the
+			   movement instead of being switched on by it. */
 			nav a {
-				position: relative; display: block; overflow: hidden;
+				position: relative; display: block;
 				color: #fff; text-decoration: none; font-family: var(--ui);
 				font-size: clamp(0.68rem, 1.35vw, 0.82rem);
 				letter-spacing: 0.1em; text-transform: uppercase;
-				padding-bottom: 0.4em;
+				padding-bottom: 0.45em;
 			}
-			nav a span { display: block; transition: transform 0.4s var(--ease); }
-			nav a span::after {
-				content: attr(data-w); position: absolute; left: 0; top: 100%;
-				color: var(--hot);
+			nav a span {
+				display: block;
+				transition: color 0.4s var(--ease), transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
 			}
-			nav a:hover span, nav a:focus-visible span { transform: translateY(-100%); }
-			nav a::after {
-				content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
-				background: var(--hot); transform: scaleX(0); transform-origin: 0 50%;
-				transition: transform 0.4s var(--ease);
+			nav a:hover span, nav a:focus-visible span { color: var(--hot); }
+			nav a i {
+				position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+				background: currentColor; color: var(--hot);
+				transform: scaleX(0); transform-origin: 50% 50%;
+				transition: transform 0.46s cubic-bezier(0.22, 0.61, 0.36, 1);
 			}
-			nav a:hover::after, nav a:focus-visible::after { transform: scaleX(1); }
 
 			.foot { align-items: flex-end; }
 			.foot span { font-family: var(--ui); font-size: clamp(0.62rem, 1.2vw, 0.74rem); letter-spacing: 0.16em; text-transform: uppercase; color: #fff; }
-			.role { display: inline-block; overflow: hidden; vertical-align: bottom; }
-			.role b {
-				display: inline-block; font-weight: inherit;
-				transition: transform 0.42s var(--ease), opacity 0.42s var(--ease);
+			/* The words dissolve into one another rather than sliding. Both
+			   copies are stacked in the same place so neither pushes the
+			   other, and the box eases between their widths, which is what
+			   stops the line snapping about as the words change length. */
+			.role {
+				position: relative; display: inline-block; vertical-align: bottom;
+				white-space: nowrap;
+				transition: width 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
 			}
-			.role b[data-out] { transform: translateY(-0.9em); opacity: 0; }
+			.role b {
+				display: inline-block; font-weight: inherit; white-space: nowrap;
+				will-change: opacity, transform, filter;
+			}
+			.role b.is-out { position: absolute; left: 0; top: 0; }
+			/* Measured off-screen before it is allowed to appear. */
+			.role b.is-ghost { position: absolute; visibility: hidden; left: 0; top: 0; }
 			/* The footing would sit on top of the plate once the set is on. */
 			body[data-tv] .foot { opacity: 0; transition: opacity 0.5s var(--ease); }
 
@@ -398,9 +425,9 @@ const CHANNELS = artDirection
 			<div class="row">
 				<a class="mark" href="#"><i>F</i><i data-slot>X</i><i>R</i><i data-slot>X</i><i>H</i></a>
 				<nav>
-					<a href="/work"><span data-w="Work">Work</span></a>
-					<a href="/about"><span data-w="About">About</span></a>
-					<a href="/about#rates"><span data-w="Rates">Rates</span></a>
+					<a href="/work" data-mag><span>Work</span><i aria-hidden="true"></i></a>
+					<a href="/about" data-mag><span>About</span><i aria-hidden="true"></i></a>
+					<a href="/about#rates" data-mag><span>Rates</span><i aria-hidden="true"></i></a>
 				</nav>
 			</div>
 			<div></div>
@@ -435,13 +462,24 @@ const CHANNELS = artDirection
 			const hint = document.querySelector('[data-hint]');
 			const panes = [...document.querySelectorAll('.pane--ch')];
 
+			// The mark's letters used to snap between X and A. They fade
+			// through instead, each a beat after the last.
 			const slots = [...document.querySelectorAll('[data-slot]')];
+			slots.forEach((s) => { s.style.transition = 'opacity 0.34s var(--ease)'; });
 			if (!still.matches) {
 				let flip = false;
 				setInterval(() => {
 					flip = !flip;
-					slots.forEach((s, i) => setTimeout(() => { s.textContent = flip ? 'A' : 'X'; }, i * 150));
-				}, 3400);
+					slots.forEach((s, i) =>
+						setTimeout(() => {
+							s.style.opacity = '0';
+							setTimeout(() => {
+								s.textContent = flip ? 'A' : 'X';
+								s.style.opacity = '1';
+							}, 340);
+						}, i * 260),
+					);
+				}, 5200);
 			}
 
 			// Static, drawn small and scaled up with pixelated rendering at
@@ -536,33 +574,104 @@ const CHANNELS = artDirection
 				}
 			}, { passive: true });
 
-			// ---- the role line cycles through what she actually does ----
+			// ---- the role line ----
 			const ROLES = [
 				'Multidisciplinary designer', 'Graphic design', 'Branding', 'Art direction',
 				'Photography', 'Videography', 'CGI & AI content', 'Type & lettering',
 			];
-			const role = document.querySelector('[data-role]');
+			const roleBox = document.querySelector('.role');
+			let roleEl = document.querySelector('[data-role]');
+
+			// A soft dissolve: the outgoing word lifts a hair and blurs away
+			// while the next one settles in out of its own blur. The lift is
+			// a quarter of an em, not a whole line — enough to read as
+			// movement, not so much that it reads as a slide.
+			const EASE = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
+			const OUT = [
+				{ opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' },
+				{ opacity: 0, transform: 'translateY(-0.22em)', filter: 'blur(4px)' },
+			];
+			const IN = [
+				{ opacity: 0, transform: 'translateY(0.22em)', filter: 'blur(4px)' },
+				{ opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' },
+			];
+
+			function sizeRole(text) {
+				const ghost = document.createElement('b');
+				ghost.className = 'is-ghost';
+				ghost.textContent = text;
+				roleBox.appendChild(ghost);
+				const w = ghost.getBoundingClientRect().width;
+				ghost.remove();
+				return w;
+			}
+
 			if (!still.matches) {
+				roleBox.style.width = sizeRole(ROLES[0]) + 'px';
 				let ri = 0;
 				setInterval(() => {
-					role.setAttribute('data-out', '');
-					setTimeout(() => {
-						ri = (ri + 1) % ROLES.length;
-						role.textContent = ROLES[ri];
-						// Put it back below the line before letting it rise,
-						// with no transition, or it slides in from the wrong way.
-						role.style.transition = 'none';
-						role.style.transform = 'translateY(0.9em)';
-						role.style.opacity = '0';
-						requestAnimationFrame(() => {
-							role.style.transition = '';
-							role.removeAttribute('data-out');
-							role.style.transform = '';
-							role.style.opacity = '';
-						});
-					}, 420);
-				}, 2600);
+					ri = (ri + 1) % ROLES.length;
+					const next = ROLES[ri];
+					const out = roleEl;
+					const inn = document.createElement('b');
+					inn.setAttribute('data-role', '');
+					inn.textContent = next;
+
+					out.classList.add('is-out');
+					roleBox.appendChild(inn);
+					// Width and type change together, on the same curve, so the
+					// line reads as one movement instead of two.
+					roleBox.style.width = sizeRole(next) + 'px';
+
+					out.animate(OUT, { duration: 700, easing: EASE, fill: 'forwards' });
+					inn.animate(IN, { duration: 700, delay: 180, easing: EASE, fill: 'both' });
+
+					roleEl = inn;
+					setTimeout(() => out.remove(), 960);
+				}, 4600);
 			}
+
+			// ---- buttons ----
+			// The rule is drawn from where the cursor crossed the word and
+			// retracts to wherever it leaves, so the gesture makes the mark.
+			// The label leans toward the pointer at a fraction of its offset
+			// — far enough to feel alive, not far enough to look loose.
+			document.querySelectorAll('[data-mag]').forEach((a) => {
+				const label = a.querySelector('span');
+				const rule = a.querySelector('i');
+				const at = (e) => {
+					const r = a.getBoundingClientRect();
+					return (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '% 50%';
+				};
+				a.addEventListener('pointerenter', (e) => {
+					rule.style.transformOrigin = at(e);
+					rule.style.transform = 'scaleX(1)';
+				});
+				a.addEventListener('pointermove', (e) => {
+					const r = a.getBoundingClientRect();
+					const dx = e.clientX - (r.left + r.width / 2);
+					const dy = e.clientY - (r.top + r.height / 2);
+					label.style.transform = `translate(${(dx * 0.22).toFixed(2)}px, ${(dy * 0.26).toFixed(2)}px)`;
+				});
+				a.addEventListener('pointerleave', (e) => {
+					rule.style.transformOrigin = at(e);
+					rule.style.transform = 'scaleX(0)';
+					label.style.transform = '';
+				});
+			});
+
+			// The pill leans the same way, and carries its light with it.
+			document.querySelectorAll('.go').forEach((go) => {
+				go.addEventListener('pointermove', (e) => {
+					const r = go.getBoundingClientRect();
+					go.style.setProperty('--bx', `${e.clientX - r.left}px`);
+					go.style.setProperty('--by', `${e.clientY - r.top}px`);
+					const dx = e.clientX - (r.left + r.width / 2);
+					const dy = e.clientY - (r.top + r.height / 2);
+					go.style.transform = `translate(${(dx * 0.14).toFixed(2)}px, ${(dy * 0.22).toFixed(2)}px)`;
+				});
+				go.addEventListener('pointerleave', () => { go.style.transform = ''; });
+			});
 
 			// ---- grounds ----
 			const inkEl = document.querySelector('[data-ink]');
