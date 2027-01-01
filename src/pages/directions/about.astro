@@ -1,8 +1,16 @@
 ---
-// About, in the language of the reference: one loud statement on the left,
-// the way in on the right. Farah's own words throughout. No rates.
-const CHIPS = ['identity', 'packaging', 'type design', 'art direction', 'photography', 'CGI & AI content', 'social'];
-const FOUND = ['Instagram', 'A referral', 'Google', 'Saw the work somewhere', 'We have met'];
+// About, built as a project request rather than a contact form: the same
+// idea as the rates panel — one group at a time, tap a line to add it —
+// except what it builds is a brief, not an estimate. No prices anywhere.
+const GROUPS = [
+	{ id: 'brand', label: 'Brand', items: ['Identity & wordmark', 'Packaging', 'Type & lettering', 'Brand guidelines', 'Rebrand'] },
+	{ id: 'direction', label: 'Direction', items: ['Art direction', 'Campaign concept', 'Creative direction', 'Shoot direction', 'Set & styling'] },
+	{ id: 'content', label: 'Content', items: ['Photography', 'Videography', 'Reel edit & grade', 'CGI & AI content', 'Social direction'] },
+	{ id: 'digital', label: 'Digital', items: ['Website design', 'Website build', 'UX/UI', 'Landing page', 'Shop or CMS'] },
+	{ id: 'print', label: 'Print & objects', items: ['Editorial', 'Posters', 'Merch', 'Stickers', 'Menus & collateral'] },
+];
+const STAGE = ['Just an idea', 'I have a brief', 'Halfway in', 'Needs a rethink'];
+const WHEN = ['Yesterday', 'This month', 'Next few months', 'Only exploring'];
 ---
 
 <html lang="en">
@@ -12,268 +20,422 @@ const FOUND = ['Instagram', 'A referral', 'Google', 'Saw the work somewhere', 'W
 		<meta name="robots" content="noindex, nofollow" />
 		<title>About — Farah Awada</title>
 		<style>
+			@font-face {
+				font-family: 'Anton';
+				src: url('/fonts/Anton-Regular.ttf') format('truetype');
+				font-weight: 400;
+				font-display: swap;
+			}
 			:root {
-				--bg: #151515;
-				--ink: #f4f3f1;
-				--dim: #8d8b88;
-				--line: #35332f;
-				--accent: #ff3b2f;
+				--hot: #ff66e5;
+				--ink: #ffffff;
+				--bg: #000000;
 				--ease: cubic-bezier(0.32, 0.08, 0.24, 1);
 			}
-			[data-light] {
-				--bg: #f4f3f1;
-				--ink: #151515;
-				--dim: #74726e;
-				--line: #cfcdc8;
-			}
 			* { box-sizing: border-box; }
-			html { scroll-behavior: smooth; }
 			body {
-				margin: 0; min-height: 100%;
-				background: var(--bg); color: var(--ink);
-				font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+				margin: 0; background: var(--bg); color: var(--ink);
+				font-family: 'Forma DJR Micro', 'Forma DJR Text', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 				-webkit-font-smoothing: antialiased;
 				transition: background 0.5s var(--ease), color 0.5s var(--ease);
 			}
+			/* The inverted state is a real invert, not a second palette: the
+			   ground and the ink swap and the pink is left where it is. */
+			body[data-inv] { --ink: #000000; --bg: #ffffff; }
 
-			.bar {
-				display: flex; align-items: center; justify-content: space-between;
-				gap: 1.5rem; padding: 1.5rem clamp(1.2rem, 4vw, 3.4rem);
+			.pressed {
+				font-family: 'Anton', 'Helvetica Neue', sans-serif; font-weight: 400;
+				text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.88;
+				/* Anton is already compressed, so a small squeeze and a
+				   vertical stretch is all the pressing it needs. */
+				transform: scaleY(1.24); transform-origin: 50% 100%;
 			}
-			.wm {
-				display: flex; align-items: center; gap: 0.9rem;
-				font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
-				font-size: 0.95rem; letter-spacing: 0.1em; color: var(--ink); text-decoration: none;
-			}
-			.wm i { font-style: normal; display: inline-block; min-width: 0.64em; text-align: center; }
-			.sw {
-				appearance: none; border: 0; cursor: pointer; padding: 0;
-				width: 2.4rem; height: 1.25rem; border-radius: 1rem;
-				background: var(--ink); position: relative;
-			}
-			.sw::after {
-				content: ''; position: absolute; top: 0.18rem; left: 0.2rem;
-				width: 0.89rem; height: 0.89rem; border-radius: 50%;
-				background: var(--bg); transition: transform 0.35s var(--ease);
-			}
-			[data-light] .sw::after { transform: translateX(1.1rem); }
-			.bar nav { display: flex; gap: clamp(1rem, 2.6vw, 2.2rem); }
-			.bar nav a {
-				color: var(--ink); text-decoration: none;
-				font-size: clamp(0.95rem, 1.6vw, 1.2rem); font-weight: 500;
-			}
-			.bar nav a:hover { color: var(--accent); }
-			.bar nav a[aria-current] { text-decoration: line-through; opacity: 0.55; }
 
 			.wrap {
-				display: grid; gap: clamp(2.5rem, 6vw, 6rem);
-				grid-template-columns: 1fr;
-				padding: clamp(1.5rem, 4vw, 3.4rem) clamp(1.2rem, 4vw, 3.4rem) 3rem;
-				align-items: start;
+				display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+				gap: clamp(2rem, 6vw, 6rem);
+				max-width: 1500px; margin: 0 auto;
+				padding: clamp(1.4rem, 4vw, 3rem) clamp(1.2rem, 4vw, 3.5rem) clamp(4rem, 10vh, 8rem);
 			}
-			@media (min-width: 980px) { .wrap { grid-template-columns: 1.02fr 1fr; } }
+			@media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
 
-			.say {
-				margin: 0;
-				font-size: clamp(2.9rem, 7.4vw, 6.4rem);
-				font-weight: 700; line-height: 0.88; letter-spacing: -0.045em;
+			/* ---- left: the information ---- */
+			.info { position: sticky; top: clamp(1.4rem, 4vw, 3rem); align-self: start; }
+			@media (max-width: 900px) { .info { position: static; } }
+			.mark {
+				display: inline-block; background: none; border: 0; padding: 0; cursor: pointer;
+				color: var(--ink); font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+				font-size: clamp(0.9rem, 1.9vw, 1.15rem); letter-spacing: 0.18em;
 			}
-			.say em { font-style: normal; color: var(--accent); }
-			.sub {
-				margin: clamp(1.4rem, 3vw, 2.4rem) 0 0;
-				max-width: 30ch;
-				font-size: clamp(1.05rem, 1.9vw, 1.45rem);
-				line-height: 1.3; font-weight: 500; letter-spacing: -0.012em;
+			.mark i { font-style: normal; display: inline-block; min-width: 0.64em; text-align: center; }
+			.mark:hover { color: var(--hot); }
+			.info dl { margin: clamp(2rem, 5vh, 3.4rem) 0 0; display: grid; gap: 1.5rem; }
+			.info dt {
+				font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase;
+				opacity: 0.5; margin-bottom: 0.4rem;
 			}
-			.sub + .sub { margin-top: 1rem; color: var(--dim); font-weight: 400; font-size: 1rem; max-width: 36ch; }
+			.info dd { margin: 0; font-size: clamp(0.88rem, 1.6vw, 1rem); line-height: 1.45; }
+			.info a { color: var(--ink); text-decoration: none; border-bottom: 1px solid currentColor; }
+			.info a:hover { color: var(--hot); border-color: var(--hot); }
+			.disc { display: flex; flex-wrap: wrap; gap: 0.3rem 0.85rem; }
+			.disc span { font-size: 0.82rem; opacity: 0.72; }
 
-			.write { margin-top: clamp(2.4rem, 6vw, 5rem); }
-			.write span {
-				display: block; font-size: 0.68rem; letter-spacing: 0.16em;
-				text-transform: uppercase; color: var(--dim); margin-bottom: 0.7rem;
+			/* ---- right: the words, and the request ---- */
+			.lead {
+				margin: 0; padding-top: 0.45em;
+				font-size: clamp(2.6rem, 7.4vw, 6rem);
+				transition: color 0.5s var(--ease), text-shadow 0.5s var(--ease);
 			}
-			.write a {
-				display: block; color: var(--ink); text-decoration: none;
-				font-size: clamp(1.05rem, 1.9vw, 1.35rem); font-weight: 500;
-			}
-			.write a:hover { color: var(--accent); }
+			.lead em { font-style: normal; }
 
-			/* ---- the form ---- */
-			.f { display: grid; gap: clamp(1.5rem, 3vw, 2.3rem); }
-			.row { display: grid; gap: clamp(1.5rem, 3vw, 2.3rem); }
-			@media (min-width: 620px) { .row { grid-template-columns: 1fr 1fr; } }
-			.fld label {
-				display: block; font-size: 0.68rem; letter-spacing: 0.16em;
-				text-transform: uppercase; color: var(--dim); margin-bottom: 0.6rem;
-			}
-			.fld input, .fld textarea, .fld select {
-				width: 100%; background: transparent; color: var(--ink);
-				border: 0; border-bottom: 1px solid var(--line);
-				padding: 0.2rem 0 0.7rem; font: inherit;
-				font-size: clamp(1.15rem, 2.2vw, 1.6rem); font-weight: 500;
-				letter-spacing: -0.015em;
-				transition: border-color 0.3s var(--ease);
-			}
-			.fld textarea { resize: none; min-height: 3.4rem; line-height: 1.25; }
-			.fld input::placeholder, .fld textarea::placeholder { color: var(--dim); opacity: 0.75; }
-			.fld input:focus, .fld textarea:focus, .fld select:focus {
-				outline: none; border-bottom-color: var(--accent);
-			}
-			.fld select { appearance: none; cursor: pointer; }
+			/* Two ways of pressing it, both real rather than a squeeze.
 
-			.chips { display: flex; flex-wrap: wrap; gap: 0.55rem; }
-			.chip {
+			   Deboss: the type is stamped into the ground, so it is barely
+			   lighter than the ground itself and you read it by the light
+			   caught on its lower lip and the hard shadow under the top edge.
+			   Light is treated as coming from above, which is why the
+			   highlight sits below the letterform and never above it. */
+			body[data-press='deboss'] .lead {
+				color: #262626;
+				text-shadow:
+					0 2px 1px rgba(255, 255, 255, 0.32),
+					0 3px 3px rgba(255, 255, 255, 0.1),
+					0 -1px 1px rgba(0, 0, 0, 0.95);
+			}
+			body[data-press='deboss'] .lead em {
+				color: #51203f;
+				text-shadow:
+					0 2px 1px rgba(255, 102, 229, 0.62),
+					0 3px 3px rgba(255, 102, 229, 0.18),
+					0 -1px 1px rgba(0, 0, 0, 0.95);
+			}
+			/* Inverted, the light still comes from above, so the stamp flips:
+			   the shadow goes below and the lit lip above. */
+			body[data-inv][data-press='deboss'] .lead {
+				color: #e6e6e6;
+				text-shadow:
+					0 2px 1px rgba(0, 0, 0, 0.3),
+					0 -1px 1px rgba(255, 255, 255, 0.9);
+			}
+			body[data-inv][data-press='deboss'] .lead em {
+				color: #ffc8f2;
+				text-shadow:
+					0 2px 2px rgba(214, 0, 160, 0.45),
+					0 -1px 1px rgba(255, 255, 255, 0.9);
+			}
+
+			/* Glow: the same pressed edges, but the type is lit and throws
+			   colour onto the ground around it. Three stacked blurs rather
+			   than one, so the falloff is not a flat halo. */
+			body[data-press='glow'] .lead {
+				color: #ffffff;
+				text-shadow:
+					0 1px 0 rgba(0, 0, 0, 0.9),
+					0 -1px 0 rgba(255, 255, 255, 0.25),
+					0 0 16px rgba(255, 102, 229, 0.38),
+					0 0 46px rgba(255, 102, 229, 0.26),
+					0 0 92px rgba(255, 102, 229, 0.14);
+			}
+			body[data-press='glow'] .lead em {
+				color: var(--hot);
+				text-shadow:
+					0 1px 0 rgba(0, 0, 0, 0.9),
+					0 0 14px rgba(255, 102, 229, 0.75),
+					0 0 40px rgba(255, 102, 229, 0.5),
+					0 0 96px rgba(255, 102, 229, 0.3);
+			}
+			body[data-inv][data-press='glow'] .lead {
+				color: #111;
+				text-shadow:
+					0 1px 0 rgba(255, 255, 255, 0.9),
+					0 0 18px rgba(255, 102, 229, 0.5),
+					0 0 54px rgba(255, 102, 229, 0.3);
+			}
+			body[data-inv][data-press='glow'] .lead em { color: #d600a0; }
+
+			.press {
+				display: flex; gap: 0.35rem; margin-top: 1.2rem;
+				font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase;
+			}
+			.press button {
+				appearance: none; cursor: pointer; font: inherit; color: var(--ink);
+				background: transparent; padding: 0.5em 0.9em; border-radius: 100px;
+				border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
+				transition: background 0.34s var(--ease), color 0.34s var(--ease), border-color 0.34s var(--ease);
+			}
+			.press button[aria-pressed='true'] { background: var(--hot); border-color: var(--hot); color: #000; }
+			.said { margin: clamp(2rem, 4.5vh, 3rem) 0 0; max-width: 46ch; }
+			.said p { margin: 0 0 1rem; font-size: clamp(0.98rem, 1.8vw, 1.16rem); line-height: 1.55; }
+			.said p:last-child { margin-bottom: 0; }
+			.said b { font-weight: 500; }
+
+			.step { margin-top: clamp(2.6rem, 6vh, 4rem); }
+			.step__n {
+				display: flex; align-items: baseline; gap: 0.7rem; margin-bottom: 1.1rem;
+				font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.5;
+			}
+			.step__n b { font-weight: 400; color: var(--hot); opacity: 1; }
+
+			.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.1rem; }
+			.pill {
 				appearance: none; cursor: pointer; font: inherit;
+				padding: 0.62em 1.05em; border-radius: 100px;
+				border: 1px solid color-mix(in srgb, var(--ink) 32%, transparent);
 				background: transparent; color: var(--ink);
-				border: 1px solid var(--line); border-radius: 2rem;
-				padding: 0.55rem 1.15rem;
-				font-size: clamp(0.95rem, 1.6vw, 1.15rem); font-weight: 500;
-				letter-spacing: -0.01em;
-				transition: background 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
+				font-size: clamp(0.76rem, 1.5vw, 0.88rem); line-height: 1;
+				transition: background 0.34s var(--ease), color 0.34s var(--ease), border-color 0.34s var(--ease);
 			}
-			.chip:hover { border-color: var(--ink); }
-			.chip[aria-pressed='true'] {
-				background: var(--accent); border-color: var(--accent); color: #fff;
+			.pill:hover { border-color: var(--ink); }
+			/* Chosen inverts: the pink fills and the label punches out of it. */
+			.pill[aria-selected='true'], .pill[aria-pressed='true'] {
+				background: var(--hot); border-color: var(--hot); color: #000;
 			}
+			.opts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+			.opts[hidden] { display: none; }
+
+			.tally {
+				margin-top: clamp(2.4rem, 5vh, 3.4rem);
+				border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+				padding-top: 1.4rem;
+			}
+			.tally__h { font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.5; }
+			.tally__l { margin: 0.8rem 0 0; font-size: clamp(1rem, 2vw, 1.22rem); line-height: 1.5; }
+			.tally__l span { color: var(--hot); }
+
+			.fields { margin-top: 1.6rem; display: grid; gap: 0.8rem; max-width: 42rem; }
+			.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+			@media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+			.fields input, .fields textarea {
+				font: inherit; color: var(--ink); background: transparent;
+				border: 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+				padding: 0.75rem 0; border-radius: 0;
+				transition: border-color 0.34s var(--ease);
+			}
+			.fields input:focus, .fields textarea:focus { outline: none; border-color: var(--hot); }
+			.fields textarea { resize: vertical; min-height: 5.5rem; }
+			.fields ::placeholder { color: color-mix(in srgb, var(--ink) 42%, transparent); }
 
 			.send {
-				display: flex; align-items: flex-end; justify-content: space-between;
-				gap: 1.5rem; flex-wrap: wrap; margin-top: 0.8rem;
+				justify-self: start; margin-top: 0.8rem; cursor: pointer; font: inherit;
+				display: inline-flex; align-items: center; gap: 0.6em;
+				padding: 0.85em 1.6em; border-radius: 100px;
+				border: 1px solid var(--ink); background: transparent; color: var(--ink);
+				font-size: clamp(0.72rem, 1.4vw, 0.84rem); letter-spacing: 0.14em; text-transform: uppercase;
+				transition: background 0.34s var(--ease), color 0.34s var(--ease), border-color 0.34s var(--ease);
 			}
-			.send p { margin: 0; max-width: 26ch; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); line-height: 1.7; }
-			.go {
-				appearance: none; border: 0; background: transparent; cursor: pointer;
-				color: var(--ink); font: inherit;
-				font-size: clamp(2.6rem, 6vw, 4.6rem); font-weight: 700;
-				letter-spacing: -0.045em; line-height: 0.9;
-				display: inline-flex; align-items: center; gap: 0.3em;
-				transition: color 0.3s var(--ease);
-			}
-			.go svg { width: 0.62em; height: 0.62em; overflow: visible; }
-			.go svg path { stroke: currentColor; stroke-width: 1.6; fill: none; }
-			.go:hover { color: var(--accent); }
-			.go:hover svg { animation: nudge 0.5s var(--ease); }
-			@keyframes nudge { 50% { transform: translateX(0.18em); } }
-			.go[disabled] { opacity: 0.35; cursor: not-allowed; }
+			.send:hover { background: var(--hot); border-color: var(--hot); color: #000; }
 
-			.note {
-				margin: 0; padding: 0 clamp(1.2rem, 4vw, 3.4rem) 2.5rem;
-				font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim);
-			}
-			@media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; animation: none !important; } }
+			.note { margin-top: 1rem; font-size: 0.74rem; opacity: 0.45; max-width: 40ch; line-height: 1.5; }
+
+			@media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
 		</style>
 	</head>
 	<body>
-		<header class="bar">
-			<a class="wm" href="#">
-				<span><i>F</i><i data-slot>X</i><i>R</i><i data-slot>X</i><i>H</i></span>
-				<button class="sw" type="button" data-theme aria-label="Switch theme"></button>
-			</a>
-			<nav>
-				<a href="#">work</a>
-				<a href="#" aria-current="page">about</a>
-				<a href="#">rates</a>
-			</nav>
-		</header>
-
 		<div class="wrap">
-			<div>
-				<h1 class="say">Let's create <em>something</em> together.</h1>
-				<p class="sub">
-					Farah Awada — multidisciplinary designer working across graphic design, art
-					direction, photography, videography, illustration and CGI.
+			<aside class="info">
+				<button class="mark" type="button" data-inv title="Invert">
+					<i>F</i><i data-slot>X</i><i>R</i><i data-slot>X</i><i>H</i>
+				</button>
+				<dl>
+					<div>
+						<dt>Who</dt>
+						<dd>Farah Awada — multidisciplinary designer.</dd>
+					</div>
+					<div>
+						<dt>Based in</dt>
+						<dd>Spain, UAE &amp; wherever work takes me.</dd>
+					</div>
+					<div>
+						<dt>Works across</dt>
+						<dd class="disc">
+							<span>Graphic design</span><span>Art direction</span><span>Photography</span>
+							<span>Videography</span><span>Illustration</span><span>CGI</span>
+						</dd>
+					</div>
+					<div>
+						<dt>Direct</dt>
+						<dd><a href="mailto:farah@fxrxh.com">farah@fxrxh.com</a></dd>
+					</div>
+					<div>
+						<dt>Elsewhere</dt>
+						<dd><a href="https://instagram.com/02fwa" rel="me">Instagram</a></dd>
+					</div>
+					<div>
+						<dt>Index</dt>
+						<dd><a href="/work">Work</a> · <a href="/about#rates">Rates</a></dd>
+					</div>
+				</dl>
+			</aside>
+
+			<main>
+				<h1 class="lead pressed">Tell me what<br />you're <em>building</em>.</h1>
+				<div class="press" data-press-ctl>
+					<button type="button" data-press="deboss" aria-pressed="false">Pressed</button>
+					<button type="button" data-press="glow" aria-pressed="true">Glow</button>
+				</div>
+
+				<div class="said">
+					<p>
+						I work across graphic design, art direction, photography, videography,
+						illustration and CGI — usually more than one of them on the same job,
+						which is the point.
+					</p>
+					<p>
+						Directing and editing AI-generated content and CGI video alongside work
+						shot on camera. <b>Pick what you need below and it writes the brief for you.</b>
+					</p>
+				</div>
+
+				<section class="step">
+					<div class="step__n"><b>01</b> What do you need</div>
+					<div class="tabs" role="tablist" data-tabs>
+						{GROUPS.map((g, i) => (
+							<button class="pill" type="button" role="tab" data-tab={g.id} aria-selected={i === 0 ? 'true' : 'false'}>{g.label}</button>
+						))}
+					</div>
+					{GROUPS.map((g, i) => (
+						<div class="opts" data-panel={g.id} hidden={i !== 0}>
+							{g.items.map((it) => (
+								<button class="pill" type="button" data-pick={it} aria-pressed="false">{it}</button>
+							))}
+						</div>
+					))}
+				</section>
+
+				<section class="step">
+					<div class="step__n"><b>02</b> Where it is now</div>
+					<div class="opts" data-one="stage">
+						{STAGE.map((s) => <button class="pill" type="button" data-pick={s} aria-pressed="false">{s}</button>)}
+					</div>
+				</section>
+
+				<section class="step">
+					<div class="step__n"><b>03</b> When you need it</div>
+					<div class="opts" data-one="when">
+						{WHEN.map((s) => <button class="pill" type="button" data-pick={s} aria-pressed="false">{s}</button>)}
+					</div>
+				</section>
+
+				<div class="tally">
+					<div class="tally__h">Your brief so far</div>
+					<p class="tally__l" data-tally>Nothing picked yet — start above.</p>
+				</div>
+
+				<form class="fields" data-form>
+					<div class="two">
+						<input name="name" placeholder="Your name" autocomplete="name" required />
+						<input name="email" type="email" placeholder="Email" autocomplete="email" required />
+					</div>
+					<input name="org" placeholder="Company or project" autocomplete="organization" />
+					<textarea name="more" placeholder="Anything else I should know"></textarea>
+					<button class="send" type="submit">Send the brief &rarr;</button>
+				</form>
+				<p class="note" data-note>
+					This opens your mail app with the brief written out, so you can read it
+					before anything is sent.
 				</p>
-				<p class="sub">
-					Directing and editing AI-generated content and CGI video alongside work shot on
-					camera. Based in Spain &amp; wherever the work takes me.
-				</p>
-
-				<div class="write">
-					<span>Or just write</span>
-					<a href="mailto:farah@fxrxh.com">farah@fxrxh.com</a>
-					<a href="https://instagram.com/02fwa" target="_blank" rel="noopener noreferrer">@02fwa</a>
-				</div>
-			</div>
-
-			<form class="f" data-form novalidate>
-				<div class="row">
-					<div class="fld">
-						<label for="n">Name</label>
-						<input id="n" name="name" placeholder="your name" autocomplete="name" required />
-					</div>
-					<div class="fld">
-						<label for="e">Email</label>
-						<input id="e" name="email" type="email" placeholder="you@studio.com" autocomplete="email" required />
-					</div>
-				</div>
-
-				<div class="fld">
-					<label for="c">Company / brand</label>
-					<input id="c" name="company" placeholder="who's it for" autocomplete="organization" />
-				</div>
-
-				<div class="fld">
-					<label>I need help with</label>
-					<div class="chips">
-						{CHIPS.map((c) => <button class="chip" type="button" aria-pressed="false" data-chip>{c}</button>)}
-					</div>
-				</div>
-
-				<div class="fld">
-					<label for="h">How did you find me?</label>
-					<select id="h" name="found">
-						<option value="">pick one</option>
-						{FOUND.map((f) => <option value={f}>{f}</option>)}
-					</select>
-				</div>
-
-				<div class="fld">
-					<label for="s">The story</label>
-					<textarea id="s" name="story" rows="2" placeholder="what you're building, and when"></textarea>
-				</div>
-
-				<div class="send">
-					<p>Based in Spain &amp; wherever the work takes me</p>
-					<button class="go" type="submit">
-						send
-						<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" /></svg>
-					</button>
-				</div>
-			</form>
+			</main>
 		</div>
-
-		<p class="note">Direction only — the form does not send anywhere yet.</p>
 
 		<script>
 			const still = matchMedia('(prefers-reduced-motion: reduce)');
 			const slots = [...document.querySelectorAll('[data-slot]')];
 			if (!still.matches) {
-				let on = false;
+				let flip = false;
 				setInterval(() => {
-					on = !on;
-					slots.forEach((s, i) => setTimeout(() => { s.textContent = on ? 'A' : 'X'; }, i * 150));
+					flip = !flip;
+					slots.forEach((s, i) => setTimeout(() => { s.textContent = flip ? 'A' : 'X'; }, i * 150));
 				}, 3400);
 			}
-
-			const root = document.documentElement;
-			document.querySelector('[data-theme]').addEventListener('click', (e) => {
-				e.preventDefault();
-				root.toggleAttribute('data-light');
+			// Which press to use. Glow to start; the choice sticks for the visit.
+			const setPress = (v) => {
+				document.body.setAttribute('data-press', v);
+				document.querySelectorAll('[data-press-ctl] button').forEach((b) =>
+					b.setAttribute('aria-pressed', String(b.dataset.press === v)),
+				);
+			};
+			setPress('glow');
+			document.querySelector('[data-press-ctl]').addEventListener('click', (e) => {
+				const b = e.target.closest('button');
+				if (b) setPress(b.dataset.press);
 			});
 
-			document.querySelectorAll('[data-chip]').forEach((c) =>
-				c.addEventListener('click', () =>
-					c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')),
-				),
-			);
+			document.querySelector('[data-inv]').addEventListener('click', () => {
+				document.body.toggleAttribute('data-inv');
+			});
 
-			// Nothing is wired to a backend, so say so rather than pretend.
+			// One group of services on show at a time, the way the rates panel
+			// does it, so the list never crowds the page.
+			const tabs = [...document.querySelectorAll('[data-tab]')];
+			tabs.forEach((t) => {
+				t.addEventListener('click', () => {
+					tabs.forEach((o) => o.setAttribute('aria-selected', String(o === t)));
+					document.querySelectorAll('[data-panel]').forEach((p) => {
+						p.hidden = p.dataset.panel !== t.dataset.tab;
+					});
+				});
+			});
+
+			const tally = document.querySelector('[data-tally]');
+			const picked = () => [...document.querySelectorAll('[data-pick][aria-pressed="true"]')];
+			function one(el) {
+				// Stage and timing are single answers; services are not.
+				const group = el.closest('[data-one]');
+				if (!group) return false;
+				group.querySelectorAll('[data-pick]').forEach((o) => {
+					if (o !== el) o.setAttribute('aria-pressed', 'false');
+				});
+				return true;
+			}
+			function render() {
+				const all = picked().map((b) => b.dataset.pick);
+				const svc = picked().filter((b) => !b.closest('[data-one]')).map((b) => b.dataset.pick);
+				const stage = document.querySelector('[data-one="stage"] [aria-pressed="true"]');
+				const when = document.querySelector('[data-one="when"] [aria-pressed="true"]');
+				if (!all.length) {
+					tally.textContent = 'Nothing picked yet — start above.';
+					return;
+				}
+				const bits = [];
+				if (svc.length) bits.push(svc.map((s) => `<span>${s}</span>`).join(', '));
+				if (stage) bits.push(stage.dataset.pick);
+				if (when) bits.push(when.dataset.pick);
+				tally.innerHTML = bits.join(' · ');
+			}
+			document.addEventListener('click', (e) => {
+				const b = e.target.closest('[data-pick]');
+				if (!b) return;
+				const on = b.getAttribute('aria-pressed') === 'true';
+				if (one(b)) b.setAttribute('aria-pressed', String(!on));
+				else b.setAttribute('aria-pressed', String(!on));
+				render();
+			});
+
+			// The brief goes out as a mail your own client opens, so nothing
+			// is sent without you seeing it and there is no backend to trust.
 			document.querySelector('[data-form]').addEventListener('submit', (e) => {
 				e.preventDefault();
-				const btn = e.target.querySelector('.go');
-				const was = btn.firstChild.textContent;
-				btn.firstChild.textContent = 'not wired up yet ';
-				setTimeout(() => { btn.firstChild.textContent = was; }, 1800);
+				const f = new FormData(e.target);
+				const svc = picked().filter((b) => !b.closest('[data-one]')).map((b) => b.dataset.pick);
+				const stage = document.querySelector('[data-one="stage"] [aria-pressed="true"]');
+				const when = document.querySelector('[data-one="when"] [aria-pressed="true"]');
+				const lines = [
+					`Name: ${f.get('name') || ''}`,
+					`Email: ${f.get('email') || ''}`,
+					f.get('org') ? `Company or project: ${f.get('org')}` : '',
+					'',
+					`Needs: ${svc.length ? svc.join(', ') : '—'}`,
+					`Stage: ${stage ? stage.dataset.pick : '—'}`,
+					`Timing: ${when ? when.dataset.pick : '—'}`,
+					'',
+					f.get('more') ? `Notes:\n${f.get('more')}` : '',
+				].filter((l) => l !== '');
+				const subject = svc.length ? `Project — ${svc.slice(0, 3).join(', ')}` : 'Project enquiry';
+				location.href =
+					'mailto:farah@fxrxh.com?subject=' +
+					encodeURIComponent(subject) +
+					'&body=' +
+					encodeURIComponent(lines.join('\n'));
 			});
 		</script>
 	</body>
