@@ -1,0 +1,1123 @@
+---
+// SCRATCH PAGE — four interactive treatments of the home page, all in the
+// Shout language (acid #e5ff76, near-black, Helvetica Black at poster scale).
+// Standalone: does not import global.css, so it cannot touch the live site.
+// Delete this file once a treatment is picked.
+
+const disciplines = [
+	'Graphic design',
+	'Art direction',
+	'Photography',
+	'Videography',
+	'Illustration',
+	'CGI',
+];
+
+// Clips already encoded in public/video/work/ — `both` means a webm exists too.
+const reels = [
+	{ word: 'FARAH', clip: '/video/home', both: true },
+	{ word: 'AWADA', clip: '/video/work/high-grade-club', both: false },
+	{ word: 'WORK', clip: '/video/work/fjaka', both: true },
+	{ word: 'CGI', clip: '/video/work/ai-art-7', both: false },
+	{ word: 'SHOT', clip: '/video/work/seawolf', both: false },
+];
+
+const nav = [
+	['Work', '/work'],
+	['Graphic design', '/work/graphic-design'],
+	['Art direction', '/work/art-direction-content'],
+	['About', '/about'],
+	['Rates', '/about#rates'],
+];
+
+const ticker = [
+	'Graphic design',
+	'Art direction',
+	'Photography',
+	'Videography',
+	'Illustration',
+	'CGI',
+	'Branding',
+	'Packaging',
+	'Type design',
+];
+
+// Stacked full bleed under the fold, the way the reference runs them.
+const stack = [
+	{ slug: 'high-grade-club', label: 'Art direction', both: false },
+	{ slug: 'fjaka', label: 'Shot & edited', both: true },
+	{ slug: 'ai-art-7', label: 'CGI & AI', both: false },
+	{ slug: 'tribe-animated', label: 'Motion design', both: true },
+];
+
+const modes = [
+	{ id: 'field', n: '01', name: 'Field', line: 'Acid field, the name barely there. Your cursor develops it. Scroll into full-bleed film.' },
+	{ id: 'reel', n: '02', name: 'Reel', line: 'The footage plays inside the letters. Move to push it around, click to change the cut.' },
+	{ id: 'push', n: '03', name: 'Push', line: 'The letters dodge your cursor and spring back.' },
+	{ id: 'scrub', n: '04', name: 'Scrub', line: 'Drag the band. It keeps going, and you can throw it.' },
+	{ id: 'flood', n: '05', name: 'Flood', line: 'Acid floods out of whichever word you are on.' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>Shout — interactive home</title>
+	</head>
+	<body>
+		{/* =========================== 01 FIELD ============================
+		     A flat acid field. The name is set in a tone a hair off the ground,
+		     so it is read by its edges; the cursor develops it to full black.
+		     Below the fold the clips run full bleed, edge to edge. */}
+		<section class="slab slab--scroll" data-m="field" hidden>
+			<nav class="fnav">
+				{nav.map(([label]) => <a href="#">{label}</a>)}
+			</nav>
+
+			<div class="field" data-field>
+				<h1 class="field__name">
+					<span class="field__base">Farah Awada</span>
+					<span class="field__dev" aria-hidden="true">Farah Awada</span>
+				</h1>
+			</div>
+
+			{
+				stack.map((c) => (
+					<section class="cut">
+						<video
+							class="cut__v"
+							muted
+							loop
+							playsinline
+							preload="none"
+							poster={`/video/work/posters/${c.slug}.jpg`}
+							data-src={`/video/work/${c.slug}`}
+							data-both={String(c.both)}
+						/>
+						<a class="cut__tag" href="#">{c.label}</a>
+					</section>
+				))
+			}
+
+			<footer class="fend">
+				<a href="#">Instagram</a> <span>—</span> <a href="#">farah@fxrxh.com</a>
+			</footer>
+		</section>
+
+		{/* ============================ 01 REEL ============================ */}
+		<section class="slab" data-m="reel" hidden>
+			<header class="bar">
+				<span class="mark">FARAH</span>
+				<nav class="bar__links"><a href="#">Work</a><a href="#">About</a></nav>
+			</header>
+
+			<div class="reel">
+				<canvas class="reel__c"></canvas>
+				<video class="reel__v" muted loop playsinline preload="auto"></video>
+			</div>
+
+			<div class="reel__foot">
+				<p class="lead">Multidisciplinary designer</p>
+				<p class="sub">{disciplines.join(' · ')}</p>
+			</div>
+		</section>
+
+		{/* ============================ 02 PUSH ============================ */}
+		<section class="slab" data-m="push" hidden>
+			<header class="bar">
+				<span class="mark">FARAH</span>
+				<nav class="bar__links"><a href="#">Work</a><a href="#">About</a></nav>
+			</header>
+
+			<div class="push">
+				<p class="lead">Multidisciplinary designer</p>
+				<div class="push__lines">
+					<div class="push__line" data-word="FARAH"></div>
+					<div class="push__line" data-word="AWADA"></div>
+				</div>
+				<p class="sub">{disciplines.join(' · ')}</p>
+			</div>
+		</section>
+
+		{/* =========================== 03 SCRUB ============================ */}
+		<section class="slab" data-m="scrub" hidden>
+			<header class="bar">
+				<span class="mark">FARAH</span>
+				<nav class="bar__links"><a href="#">Work</a><a href="#">About</a></nav>
+			</header>
+
+			<div class="scrub">
+				<p class="lead">Multidisciplinary designer</p>
+
+				<div class="band" data-band>
+					<div class="band__track">
+						{
+							[0, 1].map(() => (
+								<div class="band__run" aria-hidden="true">
+									{ticker.map((t) => (
+										<span class="band__item">
+											{t}
+											<i class="band__dot" />
+										</span>
+									))}
+								</div>
+							))
+						}
+					</div>
+				</div>
+
+				<div class="band band--rev" data-band data-dir="-1">
+					<div class="band__track">
+						{
+							[0, 1].map(() => (
+								<div class="band__run" aria-hidden="true">
+									{ticker
+										.slice()
+										.reverse()
+										.map((t) => (
+											<span class="band__item">
+												{t}
+												<i class="band__dot" />
+											</span>
+										))}
+								</div>
+							))
+						}
+					</div>
+				</div>
+
+				<p class="sub">Drag either band</p>
+			</div>
+		</section>
+
+		{/* =========================== 04 FLOOD ============================ */}
+		<section class="slab" data-m="flood" hidden>
+			<header class="bar">
+				<span class="mark">FARAH</span>
+				<nav class="bar__links"><a href="#">Work</a><a href="#">About</a></nav>
+			</header>
+
+			<div class="flood">
+				<span class="flood__wash" aria-hidden="true"></span>
+				<ul class="flood__list">
+					{
+						nav.map(([label]) => (
+							<li class="flood__row">
+								<a class="flood__a" href="#">
+									{label}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+				<p class="sub flood__sub">@02fwa &nbsp; farah@fxrxh.com</p>
+			</div>
+		</section>
+
+		{/* ------------------------- the chooser ------------------------- */}
+		<nav class="rail" aria-label="Choose a treatment">
+			<div class="rail__btns">
+				{
+					modes.map((m) => (
+						<button type="button" data-go={m.id}>
+							<b>{m.n}</b>
+							<span>{m.name}</span>
+						</button>
+					))
+				}
+			</div>
+			<p class="rail__line"></p>
+		</nav>
+
+		<script
+			type="application/json"
+			id="mode-data"
+			set:html={JSON.stringify({
+				lines: Object.fromEntries(modes.map((m) => [m.id, m.line])),
+				reels,
+			})}
+		/>
+
+		<style is:global>
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+			}
+			html,
+			body {
+				margin: 0;
+				padding: 0;
+				height: 100%;
+			}
+			body {
+				background: #0b0b0b;
+				color: #fafafa;
+				font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+				-webkit-font-smoothing: antialiased;
+				overflow: hidden;
+			}
+			a {
+				color: inherit;
+				text-decoration: none;
+			}
+			ul {
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+			button {
+				font: inherit;
+				color: inherit;
+				background: none;
+				border: 0;
+				cursor: pointer;
+			}
+
+			:root {
+				--acid: #e5ff76;
+				--ink: #fafafa;
+				--bg: #0b0b0b;
+				--muted: #6e6e6e;
+				--display: 'Helvetica Neue', 'Arial Black', Helvetica, sans-serif;
+				--pad: clamp(1rem, 2.6vw, 2.2rem);
+				--ease: cubic-bezier(0.16, 1, 0.3, 1);
+			}
+
+			.slab {
+				position: fixed;
+				inset: 0;
+				display: flex;
+				flex-direction: column;
+			}
+			.slab[hidden] {
+				display: none;
+			}
+
+			/* ---- shared chrome ---- */
+			.bar {
+				position: relative;
+				z-index: 5;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: var(--pad);
+				font-size: 0.72rem;
+				letter-spacing: 0.14em;
+				text-transform: uppercase;
+			}
+			.mark {
+				font-weight: 800;
+				letter-spacing: 0.02em;
+				font-size: 1.05rem;
+			}
+			.bar__links {
+				display: flex;
+				gap: 1.6rem;
+			}
+			.lead,
+			.sub {
+				margin: 0;
+				font-size: 0.72rem;
+				letter-spacing: 0.14em;
+				text-transform: uppercase;
+				color: var(--muted);
+			}
+			.lead {
+				color: var(--acid);
+			}
+
+			/* ======================== 01 FIELD ======================= */
+			/* The only treatment that scrolls; the rest are one screen. */
+			.slab--scroll {
+				display: block;
+				overflow-y: auto;
+				overflow-x: hidden;
+				overscroll-behavior: contain;
+				background: var(--acid);
+			}
+			.fnav {
+				position: sticky;
+				top: 0;
+				z-index: 10;
+				display: flex;
+				justify-content: center;
+				gap: clamp(0.7rem, 2vw, 1.6rem);
+				padding: 0.75rem 1rem;
+				font-size: clamp(0.72rem, 1.5vw, 0.95rem);
+				font-weight: 700;
+				letter-spacing: 0.01em;
+				text-transform: uppercase;
+				color: #0b0b0b;
+			}
+			.fnav a {
+				white-space: nowrap;
+			}
+			.fnav a:hover {
+				text-decoration: underline;
+				text-underline-offset: 0.25em;
+			}
+
+			.field {
+				position: relative;
+				height: 100vh;
+				height: 100svh;
+				margin-top: -3rem;
+				display: flex;
+				align-items: flex-end;
+				overflow: hidden;
+				cursor: crosshair;
+			}
+			.field__name {
+				position: relative;
+				margin: 0;
+				width: 100%;
+				font-family: var(--display);
+				font-weight: 800;
+				/* Replaced at runtime by a measured fit; this is the fallback
+				   for no-JS and the value the fitter starts from. */
+				font-size: 13vw;
+				line-height: 0.78;
+				letter-spacing: -0.055em;
+				text-transform: uppercase;
+				white-space: nowrap;
+				padding: 0 0.04em;
+				transform: translateY(0.09em);
+			}
+			/* Set a hair off the ground, so it is read by its edges only. */
+			.field__base {
+				display: block;
+				color: #dff36a;
+			}
+			/* The same word in full black, shown only where the cursor is. */
+			.field__dev {
+				position: absolute;
+				inset: 0;
+				display: block;
+				color: #0b0b0b;
+				padding: 0 0.04em;
+				-webkit-mask-image: radial-gradient(
+					circle at var(--dx, -999px) var(--dy, -999px),
+					#000 0 var(--dr, 0px),
+					rgba(0, 0, 0, 0.35) calc(var(--dr, 0px) * 1.5),
+					transparent calc(var(--dr, 0px) * 2.1)
+				);
+				mask-image: radial-gradient(
+					circle at var(--dx, -999px) var(--dy, -999px),
+					#000 0 var(--dr, 0px),
+					rgba(0, 0, 0, 0.35) calc(var(--dr, 0px) * 1.5),
+					transparent calc(var(--dr, 0px) * 2.1)
+				);
+			}
+
+			/* Full bleed, stacked with no gap, the way the reference runs. */
+			.cut {
+				position: relative;
+				display: block;
+				line-height: 0;
+			}
+			.cut__v {
+				width: 100%;
+				height: clamp(58vh, 62vw, 92vh);
+				object-fit: cover;
+				background: #0b0b0b;
+			}
+			.cut__tag {
+				position: absolute;
+				left: 50%;
+				top: 50%;
+				transform: translate(-50%, -50%);
+				background: var(--acid);
+				color: #0b0b0b;
+				padding: 0.18em 0.42em;
+				font-size: clamp(0.78rem, 1.5vw, 1.05rem);
+				font-weight: 700;
+				line-height: 1.25;
+				letter-spacing: 0.01em;
+				text-transform: uppercase;
+				white-space: nowrap;
+			}
+			.cut__tag:hover {
+				background: #0b0b0b;
+				color: var(--acid);
+			}
+			.fend {
+				display: flex;
+				justify-content: center;
+				gap: 0.5rem;
+				padding: 1.4rem 1rem 2.6rem;
+				font-size: 0.78rem;
+				font-weight: 700;
+				letter-spacing: 0.02em;
+				text-transform: uppercase;
+				color: #0b0b0b;
+			}
+
+			/* ======================== 02 REEL ======================== */
+			.reel {
+				position: relative;
+				flex: 1;
+				min-height: 0;
+			}
+			.reel__c {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				cursor: crosshair;
+			}
+			/* The <video> is only a source for the canvas; it is never shown. */
+			.reel__v {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				opacity: 0;
+				pointer-events: none;
+			}
+			.reel__foot {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				gap: 1rem;
+				padding: var(--pad);
+				flex-wrap: wrap;
+			}
+
+			/* ======================== 02 PUSH ======================== */
+			.push {
+				flex: 1;
+				min-height: 0;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				gap: 1.6rem;
+				padding: 0 var(--pad) var(--pad);
+			}
+			.push__lines {
+				cursor: crosshair;
+			}
+			.push__line {
+				display: flex;
+				font-family: var(--display);
+				font-weight: 800;
+				font-size: clamp(3rem, 17vw, 16rem);
+				line-height: 0.82;
+				letter-spacing: -0.055em;
+				white-space: nowrap;
+			}
+			.push__ch {
+				display: inline-block;
+				will-change: transform;
+			}
+			.push__ch.is-space {
+				width: 0.26em;
+			}
+
+			/* ======================= 03 SCRUB ======================== */
+			.scrub {
+				flex: 1;
+				min-height: 0;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				gap: clamp(0.4rem, 1.4vw, 1.2rem);
+				padding: 0 0 var(--pad);
+			}
+			.scrub .lead,
+			.scrub .sub {
+				padding: 0 var(--pad);
+			}
+			.band {
+				overflow: hidden;
+				cursor: grab;
+				touch-action: pan-y;
+				user-select: none;
+				padding-block: clamp(0.1rem, 0.6vw, 0.5rem);
+			}
+			.band.is-held {
+				cursor: grabbing;
+			}
+			.band--rev {
+				color: var(--bg);
+				background: var(--acid);
+			}
+			.band__track {
+				display: flex;
+				width: max-content;
+				will-change: transform;
+			}
+			.band__run {
+				display: flex;
+				align-items: center;
+			}
+			.band__item {
+				display: inline-flex;
+				align-items: center;
+				font-family: var(--display);
+				font-weight: 800;
+				font-size: clamp(2.2rem, 9vw, 7.5rem);
+				line-height: 1;
+				letter-spacing: -0.045em;
+				text-transform: uppercase;
+				white-space: nowrap;
+			}
+			.band__dot {
+				display: inline-block;
+				width: 0.17em;
+				height: 0.17em;
+				margin: 0 0.34em;
+				border-radius: 999px;
+				background: currentColor;
+				flex: none;
+			}
+
+			/* ======================== 04 FLOOD ======================= */
+			.flood {
+				position: relative;
+				flex: 1;
+				min-height: 0;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				padding: 0 var(--pad) var(--pad);
+				isolation: isolate;
+			}
+			/* One wash, moved and grown to whichever row is hovered, so the
+			   colour reads as a single flood rather than five separate fills. */
+			.flood__wash {
+				position: absolute;
+				left: 50%;
+				top: 0;
+				z-index: 0;
+				width: 150vmax;
+				height: 150vmax;
+				margin: -75vmax 0 0 -75vmax;
+				border-radius: 999px;
+				background: var(--acid);
+				transform: translateY(var(--wash-y, 50vh)) scale(0);
+				transition:
+					transform 0.62s var(--ease),
+					opacity 0.3s var(--ease);
+				opacity: 0;
+				pointer-events: none;
+			}
+			.flood.is-on .flood__wash {
+				transform: translateY(var(--wash-y, 50vh)) scale(1);
+				opacity: 1;
+			}
+			.flood__list {
+				position: relative;
+				z-index: 1;
+			}
+			.flood__a {
+				display: block;
+				font-family: var(--display);
+				font-weight: 800;
+				font-size: clamp(1.9rem, 8.4vw, 6.6rem);
+				line-height: 1.02;
+				letter-spacing: -0.05em;
+				text-transform: uppercase;
+				margin-left: -0.045em;
+				color: var(--ink);
+				transition: color 0.34s var(--ease);
+			}
+			/* Once the wash is up every row flips to black; the one under the
+			   cursor is the only one that stays at full strength. */
+			.flood.is-on .flood__a {
+				color: rgba(11, 11, 11, 0.34);
+			}
+			.flood.is-on .flood__row.is-on .flood__a {
+				color: #0b0b0b;
+			}
+			.flood__sub {
+				position: relative;
+				z-index: 1;
+				margin-top: 2rem;
+				transition: color 0.34s var(--ease);
+			}
+			.flood.is-on .flood__sub {
+				color: rgba(11, 11, 11, 0.62);
+			}
+
+			/* ------------------------- rail -------------------------- */
+			.rail {
+				position: fixed;
+				left: 50%;
+				bottom: clamp(0.7rem, 2vw, 1.4rem);
+				transform: translateX(-50%);
+				z-index: 80;
+				display: grid;
+				justify-items: center;
+				gap: 0.45rem;
+				padding: 0.34rem 0.34rem 0.5rem;
+				border-radius: 14px;
+				background: rgba(18, 18, 18, 0.82);
+				border: 1px solid rgba(255, 255, 255, 0.14);
+				backdrop-filter: blur(14px);
+				max-width: calc(100vw - 1.4rem);
+			}
+			.rail__btns {
+				display: flex;
+				gap: 0.2rem;
+			}
+			.rail__btns button {
+				display: grid;
+				justify-items: center;
+				gap: 0.1rem;
+				padding: 0.42rem 0.8rem;
+				border-radius: 10px;
+				color: rgba(255, 255, 255, 0.62);
+				transition:
+					background 0.22s var(--ease),
+					color 0.22s var(--ease);
+			}
+			.rail__btns button:hover {
+				color: #fff;
+			}
+			.rail__btns button.is-on {
+				background: var(--acid);
+				color: #0b0b0b;
+			}
+			.rail__btns b {
+				font-size: 0.6rem;
+				font-weight: 700;
+				letter-spacing: 0.1em;
+				opacity: 0.7;
+			}
+			.rail__btns span {
+				font-size: 0.74rem;
+				letter-spacing: 0.04em;
+			}
+			.rail__line {
+				margin: 0;
+				padding: 0 0.5rem;
+				font-size: 0.68rem;
+				letter-spacing: 0.04em;
+				color: rgba(255, 255, 255, 0.6);
+				text-align: center;
+			}
+			@media (max-width: 640px) {
+				.rail__line {
+					display: none;
+				}
+				.rail__btns span {
+					display: none;
+				}
+			}
+		</style>
+
+		<script is:inline>
+			(() => {
+				const DATA = JSON.parse(document.getElementById('mode-data').textContent);
+				const slabs = [...document.querySelectorAll('.slab')];
+				const ids = slabs.map((s) => s.dataset.m);
+				const btns = [...document.querySelectorAll('[data-go]')];
+				const railLine = document.querySelector('.rail__line');
+				const still = matchMedia('(prefers-reduced-motion: reduce)');
+				let at = 0;
+				const enter = {};
+				const leave = {};
+
+				/* ===================== 01 FIELD =====================
+				   The name sits a hair off the ground. A soft disc under the
+				   cursor develops it to full black, so reading it is the
+				   interaction. Below the fold, clips load only when near. */
+				{
+					const slab = slabs[ids.indexOf('field')];
+					const field = slab.querySelector('[data-field]');
+					const dev = slab.querySelector('.field__dev');
+					const R = 190;
+					let idle = 0;
+
+					const put = (x, y, r) => {
+						dev.style.setProperty('--dx', x + 'px');
+						dev.style.setProperty('--dy', y + 'px');
+						dev.style.setProperty('--dr', r + 'px');
+					};
+
+					field.addEventListener('pointermove', (e) => {
+						cancelAnimationFrame(idle);
+						const r = dev.getBoundingClientRect();
+						put(e.clientX - r.left, e.clientY - r.top, R);
+					});
+					field.addEventListener('pointerleave', () => {
+						put(-999, -999, 0);
+						drift();
+					});
+
+					// Nobody has moved yet: let the disc wander, so the name is
+					// never a dead block of flat colour on arrival.
+					function drift() {
+						const t0 = performance.now();
+						const loop = (t) => {
+							const s = (t - t0) / 1000;
+							const r = dev.getBoundingClientRect();
+							put(
+								r.width * (0.5 + 0.34 * Math.sin(s * 0.33)),
+								r.height * (0.5 + 0.3 * Math.cos(s * 0.26)),
+								R * 0.8,
+							);
+							idle = requestAnimationFrame(loop);
+						};
+						idle = requestAnimationFrame(loop);
+					}
+
+					// Each clip is fetched only as it comes near the viewport.
+					const vids = [...slab.querySelectorAll('.cut__v')];
+					const io = new IntersectionObserver(
+						(entries) => {
+							for (const en of entries) {
+								const v = en.target;
+								if (!en.isIntersecting) {
+									v.pause();
+									continue;
+								}
+								if (!v.dataset.ready) {
+									v.dataset.ready = '1';
+									const base = v.dataset.src;
+									if (v.dataset.both === 'true') {
+										const a = document.createElement('source');
+										a.src = base + '.webm';
+										a.type = 'video/webm';
+										v.append(a);
+									}
+									const b = document.createElement('source');
+									b.src = base + '.mp4';
+									b.type = 'video/mp4';
+									v.append(b);
+									v.load();
+								}
+								v.play().catch(() => {});
+							}
+						},
+						{ rootMargin: '200px 0px' },
+					);
+					vids.forEach((v) => io.observe(v));
+
+					// Helvetica Black at a fixed vw overflows badly at some
+					// widths and leaves a gap at others, so measure and solve
+					// for the size that spans the screen with a hair of bleed.
+					const name = slab.querySelector('.field__name');
+					const fit = () => {
+						const avail = slab.clientWidth || innerWidth;
+						if (!avail) return;
+						name.style.fontSize = '100px';
+						const w = name.scrollWidth;
+						if (!w) return;
+						const px = (100 * (avail * 1.03)) / w;
+						name.style.fontSize = px.toFixed(2) + 'px';
+					};
+					addEventListener('resize', () => {
+						if (!slab.hidden) fit();
+					});
+					if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+					enter.field = () => {
+						fit();
+						if (!still.matches) drift();
+					};
+					leave.field = () => {
+						cancelAnimationFrame(idle);
+						vids.forEach((v) => v.pause());
+					};
+				}
+
+				/* ===================== 02 REEL =====================
+				   Video inside the letterforms. Canvas rather than CSS:
+				   background-clip:text cannot take a moving image, and an SVG
+				   mask referencing inline text is unreliable in Safari. Draw
+				   the word, then composite the frame with 'source-in'. */
+				{
+					const slab = slabs[ids.indexOf('reel')];
+					const cv = slab.querySelector('.reel__c');
+					const vid = slab.querySelector('.reel__v');
+					const ctx = cv.getContext('2d');
+					let i = 0;
+					let raf = 0;
+					let mx = 0.5;
+					let my = 0.5;
+					let live = false;
+
+					const load = (n) => {
+						const r = DATA.reels[n];
+						vid.innerHTML = '';
+						if (r.both) {
+							const a = document.createElement('source');
+							a.src = r.clip + '.webm';
+							a.type = 'video/webm';
+							vid.append(a);
+						}
+						const b = document.createElement('source');
+						b.src = r.clip + '.mp4';
+						b.type = 'video/mp4';
+						vid.append(b);
+						vid.load();
+						vid.play().catch(() => {});
+					};
+
+					const size = () => {
+						const d = Math.min(devicePixelRatio || 1, 2);
+						const r = cv.getBoundingClientRect();
+						cv.width = Math.max(1, Math.round(r.width * d));
+						cv.height = Math.max(1, Math.round(r.height * d));
+					};
+
+					const draw = () => {
+						raf = requestAnimationFrame(draw);
+						const W = cv.width;
+						const H = cv.height;
+						if (!W || !H) return;
+						ctx.setTransform(1, 0, 0, 1, 0, 0);
+						ctx.clearRect(0, 0, W, H);
+
+						const word = DATA.reels[i].word;
+						// Fit the word to the canvas, then let the cursor stretch it.
+						let px = H * 0.92;
+						ctx.font = `800 ${px}px "Helvetica Neue", "Arial Black", Helvetica, sans-serif`;
+						const natural = ctx.measureText(word).width;
+						const target = W * (0.82 + mx * 0.16);
+						px *= Math.min(target / natural, 1.6);
+						ctx.font = `800 ${px}px "Helvetica Neue", "Arial Black", Helvetica, sans-serif`;
+
+						ctx.textAlign = 'center';
+						ctx.textBaseline = 'middle';
+						ctx.fillStyle = '#fff';
+						ctx.fillText(word, W / 2, H / 2 + (my - 0.5) * H * 0.06);
+
+						// Keep only what the letters cover, then paint the frame in.
+						ctx.globalCompositeOperation = 'source-in';
+						if (vid.readyState >= 2 && vid.videoWidth) {
+							const s = Math.max(W / vid.videoWidth, H / vid.videoHeight);
+							const dw = vid.videoWidth * s;
+							const dh = vid.videoHeight * s;
+							// Parallax: the footage drifts against the cursor.
+							const ox = (W - dw) / 2 + (0.5 - mx) * dw * 0.06;
+							const oy = (H - dh) / 2 + (0.5 - my) * dh * 0.06;
+							ctx.drawImage(vid, ox, oy, dw, dh);
+						} else {
+							ctx.fillStyle = '#e5ff76';
+							ctx.fillRect(0, 0, W, H);
+						}
+						ctx.globalCompositeOperation = 'source-over';
+					};
+
+					cv.addEventListener('pointermove', (e) => {
+						const r = cv.getBoundingClientRect();
+						mx = (e.clientX - r.left) / r.width;
+						my = (e.clientY - r.top) / r.height;
+					});
+					cv.addEventListener('click', () => {
+						i = (i + 1) % DATA.reels.length;
+						load(i);
+					});
+					addEventListener('resize', () => live && size());
+
+					enter.reel = () => {
+						live = true;
+						size();
+						load(i);
+						cancelAnimationFrame(raf);
+						draw();
+					};
+					leave.reel = () => {
+						live = false;
+						cancelAnimationFrame(raf);
+						vid.pause();
+					};
+				}
+
+				/* ===================== 02 PUSH ===================== */
+				{
+					const slab = slabs[ids.indexOf('push')];
+					const lines = [...slab.querySelectorAll('.push__line')];
+					const chars = [];
+
+					lines.forEach((ln) => {
+						[...ln.dataset.word].forEach((c) => {
+							const s = document.createElement('span');
+							s.className = 'push__ch' + (c === ' ' ? ' is-space' : '');
+							s.textContent = c === ' ' ? '' : c;
+							ln.append(s);
+							chars.push(s);
+						});
+					});
+
+					let px = -9999;
+					let py = -9999;
+					let raf = 0;
+
+					const step = () => {
+						raf = requestAnimationFrame(step);
+						for (const c of chars) {
+							const r = c.getBoundingClientRect();
+							const cx = r.left + r.width / 2;
+							const cy = r.top + r.height / 2;
+							const dx = cx - px;
+							const dy = cy - py;
+							const d = Math.hypot(dx, dy);
+							const reach = 260;
+							let tx = 0;
+							let ty = 0;
+							let sc = 1;
+							if (d < reach) {
+								// Closer means shoved harder, and lifted slightly.
+								const f = (1 - d / reach) ** 2;
+								tx = (dx / (d || 1)) * f * 70;
+								ty = (dy / (d || 1)) * f * 42;
+								sc = 1 + f * 0.12;
+							}
+							const cur = c.__t || { x: 0, y: 0, s: 1 };
+							// Spring back rather than snap.
+							cur.x += (tx - cur.x) * 0.16;
+							cur.y += (ty - cur.y) * 0.16;
+							cur.s += (sc - cur.s) * 0.16;
+							c.__t = cur;
+							c.style.transform = `translate3d(${cur.x.toFixed(2)}px,${cur.y.toFixed(2)}px,0) scale(${cur.s.toFixed(3)})`;
+						}
+					};
+
+					slab.addEventListener('pointermove', (e) => {
+						px = e.clientX;
+						py = e.clientY;
+					});
+					slab.addEventListener('pointerleave', () => {
+						px = -9999;
+						py = -9999;
+					});
+
+					enter.push = () => {
+						if (still.matches) return;
+						cancelAnimationFrame(raf);
+						step();
+					};
+					leave.push = () => cancelAnimationFrame(raf);
+				}
+
+				/* ==================== 03 SCRUB ===================== */
+				{
+					const slab = slabs[ids.indexOf('scrub')];
+					const bands = [...slab.querySelectorAll('[data-band]')];
+					let raf = 0;
+
+					bands.forEach((band) => {
+						const track = band.querySelector('.band__track');
+						const dir = Number(band.dataset.dir || 1);
+						const st = { x: 0, v: dir * -0.9, drag: false, last: 0, id: null };
+						band.__st = st;
+
+						band.addEventListener('pointerdown', (e) => {
+							st.drag = true;
+							st.id = e.pointerId;
+							st.last = e.clientX;
+							st.v = 0;
+							band.setPointerCapture(e.pointerId);
+							band.classList.add('is-held');
+						});
+						band.addEventListener('pointermove', (e) => {
+							if (!st.drag) return;
+							const d = e.clientX - st.last;
+							st.last = e.clientX;
+							st.x += d;
+							// Carry the throw into the release.
+							st.v = st.v * 0.6 + d * 0.4;
+						});
+						const up = () => {
+							if (!st.drag) return;
+							st.drag = false;
+							band.classList.remove('is-held');
+						};
+						band.addEventListener('pointerup', up);
+						band.addEventListener('pointercancel', up);
+					});
+
+					const step = () => {
+						raf = requestAnimationFrame(step);
+						for (const band of bands) {
+							const st = band.__st;
+							const track = band.querySelector('.band__track');
+							const run = track.firstElementChild.getBoundingClientRect().width;
+							if (!st.drag) {
+								const dir = Number(band.dataset.dir || 1);
+								const idle = dir * -0.9;
+								// Ease a throw back down to the idle crawl.
+								st.v += (idle - st.v) * 0.012;
+								st.x += st.v;
+							}
+							// Two identical runs, so wrapping by one run is seamless.
+							if (run > 0) {
+								while (st.x <= -run) st.x += run;
+								while (st.x > 0) st.x -= run;
+							}
+							track.style.transform = `translate3d(${st.x.toFixed(2)}px,0,0)`;
+						}
+					};
+
+					enter.scrub = () => {
+						if (still.matches) return;
+						cancelAnimationFrame(raf);
+						step();
+					};
+					leave.scrub = () => cancelAnimationFrame(raf);
+				}
+
+				/* ==================== 04 FLOOD ===================== */
+				{
+					const slab = slabs[ids.indexOf('flood')];
+					const wrap = slab.querySelector('.flood');
+					const rows = [...slab.querySelectorAll('.flood__row')];
+
+					rows.forEach((row) => {
+						row.addEventListener('pointerenter', () => {
+							const r = row.getBoundingClientRect();
+							const w = wrap.getBoundingClientRect();
+							// The wash grows out of the row you are on.
+							wrap.style.setProperty('--wash-y', `${r.top - w.top + r.height / 2}px`);
+							wrap.classList.add('is-on');
+							rows.forEach((o) => o.classList.toggle('is-on', o === row));
+						});
+					});
+
+					wrap.addEventListener('pointerleave', () => {
+						wrap.classList.remove('is-on');
+						rows.forEach((o) => o.classList.remove('is-on'));
+					});
+
+					leave.flood = () => {
+						wrap.classList.remove('is-on');
+						rows.forEach((o) => o.classList.remove('is-on'));
+					};
+				}
+
+				/* --------------------- the chooser --------------------- */
+				const show = (i) => {
+					const prev = ids[at];
+					if (leave[prev]) leave[prev]();
+					at = (i + slabs.length) % slabs.length;
+					slabs.forEach((s, n) => (s.hidden = n !== at));
+					btns.forEach((b, n) => b.classList.toggle('is-on', n === at));
+					railLine.textContent = DATA.lines[ids[at]];
+					history.replaceState(null, '', '#' + ids[at]);
+					// The layout has to exist before a canvas or a band is measured.
+					requestAnimationFrame(() => enter[ids[at]] && enter[ids[at]]());
+				};
+
+				btns.forEach((b, n) => b.addEventListener('click', () => show(n)));
+				addEventListener('keydown', (e) => {
+					if (e.key >= '1' && e.key <= String(slabs.length)) show(Number(e.key) - 1);
+					if (e.key === 'ArrowRight') show(at + 1);
+					if (e.key === 'ArrowLeft') show(at - 1);
+				});
+				addEventListener('hashchange', () => {
+					const i = ids.indexOf(location.hash.replace('#', ''));
+					if (i >= 0 && i !== at) show(i);
+				});
+
+				const want = ids.indexOf(location.hash.replace('#', ''));
+				show(want < 0 ? 0 : want);
+			})();
+		</script>
+	</body>
+</html>

@@ -12,7 +12,7 @@ export default defineConfig({
 		// sitemap too, so nothing points a crawler at them in the first place.
 		sitemap({
 			filter: (page) =>
-				!/\/(art-layouts|hover-options|list-options|home-layouts|home-ideas)\/?$/.test(page),
+				!/\/(art-layouts|hover-options|list-options|home-layouts|home-ideas)\/?$|\/directions(\/|$)/.test(page),
 		}),
 	],
 });
