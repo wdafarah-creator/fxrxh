@@ -35,7 +35,7 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 				--ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
 				--title: 'ATP Casualte', 'Helvetica Neue', sans-serif;
 				--hot: #ff66e5;
-				--blue: #2340ff;
+				--sun: #ffe86b;
 				--ink: #0a0a0a;
 				--bg: #ffffff;
 				--ease: cubic-bezier(0.32, 0.08, 0.24, 1);
@@ -150,7 +150,7 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 				background: var(--hot); border-color: var(--hot); color: #0a0a0a;
 			}
 			[data-one] .pill[aria-pressed='true'] {
-				background: var(--blue); border-color: var(--blue); color: #ffffff;
+				background: var(--sun); border-color: var(--sun); color: #0a0a0a;
 			}
 			.opts { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 			.opts[hidden] { display: none; }
@@ -173,7 +173,12 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 			   landed. :global drops the stamp from the descendant while the
 			   .sentence in front keeps the rule from leaking. */
 			.sentence :global(u) { text-decoration: none; color: var(--hot); }
-			.sentence :global(u.w) { color: var(--blue); }
+			.sentence :global(u.w) {
+				color: var(--ink);
+				background: var(--sun);
+				box-shadow: 0 0 0 0.12em var(--sun);
+				border-radius: 0.1em;
+			}
 			.sentence :global(i) { font-style: normal; opacity: 0.35; }
 
 			.fields { margin-top: clamp(1.6rem, 3.5vh, 2.4rem); display: grid; gap: 0.8rem; max-width: 42rem; }
