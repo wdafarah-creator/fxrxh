@@ -1,6 +1,24 @@
 ---
-// The home page as it is now, only the picture no longer fills the screen.
-// Same file, same film treatment, sat in the middle with room around it.
+// The home page. One frame in the middle of a black room: it opens on the
+// site's own reel, and once you scroll it becomes a television tuned to the
+// art direction work, one piece per channel.
+import fs from 'node:fs';
+import { artDirection } from '../../data/work.js';
+
+const dir = 'public/video/work';
+const has = (f) => fs.existsSync(`${dir}/${f}`);
+
+// Only the pieces that actually have footage, in the order the work page
+// lists them. Built from the data rather than typed out, so a new piece
+// turns up here on its own.
+const CHANNELS = artDirection
+	.filter((p) => p.slug && has(`${p.slug}.mp4`))
+	.map((p, i) => ({
+		n: String(i + 1).padStart(2, '0'),
+		title: p.title,
+		src: `/video/work/${p.slug}`,
+		webm: has(`${p.slug}.webm`),
+	}));
 ---
 
 <html lang="en">
@@ -10,6 +28,12 @@
 		<meta name="robots" content="noindex, nofollow" />
 		<title>FXRXH</title>
 		<style>
+			@font-face {
+				font-family: 'Anton';
+				src: url('/fonts/Anton-Regular.ttf') format('truetype');
+				font-weight: 400;
+				font-display: swap;
+			}
 			:root {
 				--hot: #ff66e5;
 				--ink: #ffffff;
@@ -17,36 +41,50 @@
 				--ease: cubic-bezier(0.32, 0.08, 0.24, 1);
 			}
 			* { box-sizing: border-box; }
-			html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); }
+			html { scroll-behavior: smooth; }
 			body {
+				margin: 0; background: var(--bg); color: var(--ink);
 				font-family: 'Forma DJR Micro', 'Forma DJR Text', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 				-webkit-font-smoothing: antialiased;
 			}
 
-			.stage { position: fixed; inset: 0; display: grid; place-items: center; }
+			/* The set throws warm light on the room once it is on. */
+			.spill {
+				position: fixed; inset: 0; z-index: 0; pointer-events: none;
+				background: radial-gradient(56% 46% at 50% 44%, rgba(255, 102, 229, 0.13), transparent 70%);
+				opacity: 0; transition: opacity 1s var(--ease);
+			}
+			body[data-tv] .spill { opacity: 1; }
 
-			/* The frame is the black left around it, not a border drawn on it.
-			   Sized off both axes so the gap stays even on any shape of
-			   window instead of collapsing on a short one. */
+			/* ---- the frame, fixed in the middle for the whole page ---- */
+			.stage { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none; }
 			.screen {
 				position: relative;
-				width: min(62vw, 104vh);
-				aspect-ratio: 16 / 9;
-				overflow: hidden;
-				background: #000;
+				width: min(62vw, 104vh); aspect-ratio: 16 / 9;
+				overflow: hidden; background: #000;
 				outline: 1px solid rgba(255, 255, 255, 0.16);
 				outline-offset: clamp(0.5rem, 1.4vw, 1.1rem);
+				transition: border-radius 0.7s var(--ease), box-shadow 0.7s var(--ease), outline-color 0.7s var(--ease);
+			}
+			/* In television mode the same box bows into a tube. Two radii, not
+			   one: a real tube's corners are far rounder than its edges. */
+			body[data-tv] .screen {
+				border-radius: 9% / 7%;
+				outline-color: rgba(255, 255, 255, 0);
+				box-shadow: 0 0 0 clamp(0.45rem, 1vw, 0.9rem) #131110,
+					0 0 0 clamp(0.55rem, 1.2vw, 1.1rem) #232020,
+					0 2.5rem 6rem rgba(0, 0, 0, 0.8),
+					0 0 7rem rgba(255, 102, 229, 0.18);
 			}
 			.screen video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 			/* The film treatment from the live site, scoped to the picture
-			   rather than thrown across the whole window. */
+			   instead of thrown across the whole window. */
 			.film { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 			.film__screen {
 				position: absolute; inset: 0;
 				background-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.55) 0.6px, transparent 0.7px);
-				background-size: 3px 3px;
-				mix-blend-mode: multiply;
+				background-size: 3px 3px; mix-blend-mode: multiply;
 			}
 			.film__grain {
 				position: absolute; inset: -150%; width: 400%; height: 400%;
@@ -55,23 +93,102 @@
 				animation: grain 0.9s steps(4) infinite;
 			}
 			@keyframes grain {
-				0% { transform: translate(0, 0); }
-				25% { transform: translate(-3%, 2%); }
-				50% { transform: translate(2%, -3%); }
-				75% { transform: translate(-2%, -2%); }
+				0% { transform: translate(0, 0); } 25% { transform: translate(-3%, 2%); }
+				50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -2%); }
 				100% { transform: translate(0, 0); }
 			}
 
-			/* Everything over the top is difference-blended, so it inverts
-			   against whatever the frame happens to be playing and stays
-			   legible on both the black surround and the picture. */
+			/* Tube furniture: only once the set is on. */
+			.scan, .roll, .glass { opacity: 0; transition: opacity 0.7s var(--ease); }
+			body[data-tv] .scan, body[data-tv] .roll, body[data-tv] .glass { opacity: 1; }
+			.scan {
+				position: absolute; inset: 0; z-index: 4; pointer-events: none;
+				background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.13) 0 1px, transparent 1px 3px);
+				mix-blend-mode: multiply;
+			}
+			.roll {
+				position: absolute; left: 0; right: 0; height: 22%; z-index: 5;
+				pointer-events: none; mix-blend-mode: overlay;
+				background: linear-gradient(transparent, rgba(255, 255, 255, 0.1) 48%, transparent);
+				animation: roll 7.5s linear infinite;
+			}
+			@keyframes roll { from { top: -25%; } to { top: 102%; } }
+			.glass {
+				position: absolute; inset: 0; z-index: 7; pointer-events: none;
+				background:
+					radial-gradient(130% 100% at 26% 16%, rgba(255, 255, 255, 0.1), transparent 42%),
+					radial-gradient(112% 96% at 50% 50%, transparent 56%, rgba(0, 0, 0, 0.5) 100%);
+			}
+			.snow {
+				position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%;
+				pointer-events: none; mix-blend-mode: screen; opacity: 0;
+				image-rendering: pixelated; transition: opacity 0.16s linear;
+			}
+			body[data-tv] .snow { opacity: 0.035; }
+			.screen[data-burst] .snow { opacity: 0.85; }
+			.screen[data-burst] video { opacity: 0.25; }
+
+			.osd {
+				position: absolute; z-index: 9; left: 5%; top: 7%;
+				font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+				color: var(--hot); font-size: clamp(0.66rem, 1.3vw, 0.9rem);
+				letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.7;
+				text-shadow: 0 0 10px rgba(255, 102, 229, 0.6);
+				opacity: 0; transition: opacity 0.5s var(--ease);
+			}
+			body[data-tv] .osd { opacity: 1; }
+			.osd b { display: block; font-weight: 400; font-size: 1.5em; letter-spacing: 0.05em; }
+			.osd__rec { display: inline-flex; align-items: center; gap: 0.5em; }
+			.osd__rec s { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--hot); animation: blink 1.4s steps(1) infinite; }
+			@keyframes blink { 50% { opacity: 0; } }
+
+			/* ---- the plate under the frame: what is on, and the way out ---- */
+			.plate {
+				position: fixed; z-index: 12; left: 0; right: 0;
+				bottom: clamp(1.2rem, 3.4vh, 2.4rem);
+				display: grid; justify-items: center; gap: 0.7rem;
+				padding: 0 1.2rem; pointer-events: none;
+				opacity: 0; transform: translateY(0.5rem);
+				transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+			}
+			body[data-tv] .plate { opacity: 1; transform: none; }
+			.plate h2 {
+				margin: 0; font-family: 'Anton', 'Helvetica Neue', sans-serif;
+				font-size: clamp(1.5rem, 4.6vw, 3.4rem); font-weight: 400;
+				letter-spacing: -0.02em; line-height: 0.9; text-align: center;
+				/* Pressed: Anton is already compressed, so a little squeeze and
+				   a vertical stretch is all it needs. */
+				transform: scaleY(1.22); transform-origin: 50% 100%;
+				text-transform: uppercase; text-shadow: 0 2px 26px rgba(0, 0, 0, 0.9);
+			}
+			.go {
+				pointer-events: auto; display: inline-flex; align-items: center; gap: 0.6em;
+				margin-top: 0.5rem; padding: 0.7em 1.3em;
+				border: 1px solid var(--ink); border-radius: 100px;
+				background: transparent; color: var(--ink); text-decoration: none;
+				font-size: clamp(0.66rem, 1.3vw, 0.78rem); letter-spacing: 0.16em; text-transform: uppercase;
+				transition: background 0.4s var(--ease), color 0.4s var(--ease), border-color 0.4s var(--ease);
+			}
+			/* Inverted on hover: the button fills and the type punches out. */
+			.go:hover { background: var(--hot); border-color: var(--hot); color: #000; }
+
+			.hint {
+				text-align: center; font-size: clamp(0.62rem, 1.2vw, 0.74rem);
+				letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink);
+				opacity: 0; transition: opacity 0.6s var(--ease); pointer-events: none;
+				height: 0.9em;
+			}
+			.hint[data-show] { opacity: 0.75; animation: bob 2.6s var(--ease) infinite; }
+			@keyframes bob { 50% { transform: translateY(0.35rem); } }
+
+			/* ---- chrome ---- */
 			.over {
-				position: fixed; inset: 0; z-index: 10;
+				position: fixed; inset: 0; z-index: 20;
 				display: grid; grid-template-rows: auto 1fr auto;
 				padding: clamp(1rem, 2.4vw, 1.9rem) clamp(1.1rem, 3vw, 2.4rem);
 				mix-blend-mode: difference; pointer-events: none;
 			}
-			.over a, .over button { pointer-events: auto; }
+			.over a { pointer-events: auto; }
 			.row { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
 			.mark {
 				font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
@@ -85,33 +202,53 @@
 				font-size: clamp(0.68rem, 1.35vw, 0.82rem);
 				letter-spacing: 0.14em; text-transform: uppercase;
 			}
-			nav a:hover { color: var(--hot); }
 			.foot { align-items: flex-end; }
-			.foot span {
-				font-size: clamp(0.62rem, 1.2vw, 0.74rem);
-				letter-spacing: 0.16em; text-transform: uppercase; color: #fff;
-			}
-			.foot a { color: #fff; text-decoration: none; }
-			.foot a:hover { color: var(--hot); }
+			.foot span { font-size: clamp(0.62rem, 1.2vw, 0.74rem); letter-spacing: 0.16em; text-transform: uppercase; color: #fff; }
+			/* The footing would sit on top of the plate once the set is on. */
+			body[data-tv] .foot { opacity: 0; transition: opacity 0.5s var(--ease); }
+
+			/* ---- scroll drivers ---- */
+			.pane { position: relative; z-index: 1; height: 100svh; }
+			.pane--ch { height: 86svh; }
 
 			@media (max-width: 720px) {
-				.screen { width: min(88vw, 64vh); aspect-ratio: 4 / 5; }
+				.screen { width: min(90vw, 62vh); aspect-ratio: 4 / 5; }
+				.over .foot { display: none; }
 			}
-			@media (prefers-reduced-motion: reduce) { .film__grain { animation: none; } }
+			@media (prefers-reduced-motion: reduce) {
+				.film__grain, .roll, .osd__rec s, .hint[data-show] { animation: none; }
+				html { scroll-behavior: auto; }
+			}
 		</style>
 	</head>
 	<body>
+		<div class="spill"></div>
+
 		<div class="stage">
-			<div class="screen">
-				<video autoplay muted loop playsinline disablepictureinpicture preload="metadata" poster="/video/home-poster.jpg">
+			<div class="screen" data-screen>
+				<video autoplay muted loop playsinline disablepictureinpicture preload="metadata" data-video>
 					<source src="/video/home.webm" type="video/webm" />
 					<source src="/video/home.mp4" type="video/mp4" />
 				</video>
+				<canvas class="snow" data-snow width="190" height="143"></canvas>
+				<div class="scan" aria-hidden="true"></div>
+				<div class="roll" aria-hidden="true"></div>
 				<div class="film" aria-hidden="true">
 					<div class="film__grain"></div>
 					<div class="film__screen"></div>
 				</div>
+				<div class="glass" aria-hidden="true"></div>
+				<div class="osd">
+					<span class="osd__rec"><s></s> on air</span>
+					<b data-osd-n>CH 01</b>
+				</div>
 			</div>
+		</div>
+
+		<div class="plate">
+			<h2 data-title></h2>
+			<a class="go" href="/work/art-direction-content">See all art direction &rarr;</a>
+			<div class="hint" data-hint>Keep scrolling to change channels</div>
 		</div>
 
 		<div class="over">
@@ -130,16 +267,115 @@
 			</div>
 		</div>
 
+		<section class="pane" data-home></section>
+		{
+			CHANNELS.map((c, i) => (
+				<section
+					class="pane pane--ch"
+					data-ch={i}
+					data-n={c.n}
+					data-src={c.src}
+					data-webm={String(c.webm)}
+					data-title={c.title}
+				/>
+			))
+		}
+
 		<script>
 			const still = matchMedia('(prefers-reduced-motion: reduce)');
+			const body = document.body;
+			const screen = document.querySelector('[data-screen]');
+			const vid = document.querySelector('[data-video]');
+			const snow = document.querySelector('[data-snow]');
+			const osdN = document.querySelector('[data-osd-n]');
+			const title = document.querySelector('[data-title]');
+			const hint = document.querySelector('[data-hint]');
+			const panes = [...document.querySelectorAll('.pane--ch')];
+
 			const slots = [...document.querySelectorAll('[data-slot]')];
 			if (!still.matches) {
-				let on = false;
+				let flip = false;
 				setInterval(() => {
-					on = !on;
-					slots.forEach((s, i) => setTimeout(() => { s.textContent = on ? 'A' : 'X'; }, i * 150));
+					flip = !flip;
+					slots.forEach((s, i) => setTimeout(() => { s.textContent = flip ? 'A' : 'X'; }, i * 150));
 				}, 3400);
 			}
+
+			// Static, drawn small and scaled up with pixelated rendering at
+			// about twelve frames a second. A full resolution noise field
+			// every frame costs far more and looks no better.
+			const sc = snow.getContext('2d');
+			const W = snow.width, H = snow.height;
+			function drawSnow() {
+				const img = sc.createImageData(W, H);
+				const d = img.data;
+				for (let i = 0; i < d.length; i += 4) {
+					const v = (Math.random() * 255) | 0;
+					d[i] = d[i + 1] = d[i + 2] = v;
+					d[i + 3] = 255;
+				}
+				sc.putImageData(img, 0, 0);
+			}
+			drawSnow();
+			if (!still.matches) setInterval(drawSnow, 80);
+
+			const HOME = '/video/home';
+			let current = HOME;
+			let changes = 0;
+
+			function tune(src, webm, opts = {}) {
+				if (current === src) return;
+				current = src;
+				screen.setAttribute('data-burst', '');
+				setTimeout(() => {
+					vid.innerHTML = '';
+					if (webm) {
+						const s = document.createElement('source');
+						s.src = src + '.webm'; s.type = 'video/webm'; vid.appendChild(s);
+					}
+					const m = document.createElement('source');
+					m.src = src + '.mp4'; m.type = 'video/mp4'; vid.appendChild(m);
+					vid.load();
+					const p = vid.play();
+					if (p) p.catch(() => {});
+					if (opts.n) osdN.textContent = 'CH ' + opts.n;
+					if (opts.title) title.textContent = opts.title;
+					screen.removeAttribute('data-burst');
+				}, still.matches ? 0 : 230);
+			}
+
+			// Whichever pane owns the middle of the screen is the one on air.
+			const io = new IntersectionObserver(
+				(es) => {
+					es.forEach((e) => {
+						if (!e.isIntersecting) return;
+						const p = e.target;
+						body.setAttribute('data-tv', '');
+						tune(p.dataset.src, p.dataset.webm === 'true', {
+							n: p.dataset.n,
+							title: p.dataset.title,
+						});
+						changes += 1;
+						// The prompt earns its place on the first channel and
+						// goes once you have proved you know how it works.
+						hint.toggleAttribute('data-show', changes < 2);
+					});
+				},
+				{ rootMargin: '-45% 0px -45% 0px' },
+			);
+			panes.forEach((p) => io.observe(p));
+
+			// Back at the top it is the home reel again, film only.
+			addEventListener('scroll', () => {
+				if (scrollY < innerHeight * 0.45 && body.hasAttribute('data-tv')) {
+					body.removeAttribute('data-tv');
+					hint.removeAttribute('data-show');
+					changes = 0;
+					tune(HOME, true);
+				}
+			}, { passive: true });
+
+			window.__HOME = { tune, panes, screen, vid };
 		</script>
 	</body>
 </html>
