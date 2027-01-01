@@ -1,16 +1,16 @@
 ---
-// About, built as a project request rather than a contact form: the same
-// idea as the rates panel — one group at a time, tap a line to add it —
-// except what it builds is a brief, not an estimate. No prices anywhere.
+// About. The rates panel's idea put to a different end — choose what you
+// need and it writes the brief — but read as a sentence rather than a
+// numbered form. No prices anywhere.
 const GROUPS = [
-	{ id: 'brand', label: 'Brand', items: ['Identity & wordmark', 'Packaging', 'Type & lettering', 'Brand guidelines', 'Rebrand'] },
-	{ id: 'direction', label: 'Direction', items: ['Art direction', 'Campaign concept', 'Creative direction', 'Shoot direction', 'Set & styling'] },
-	{ id: 'content', label: 'Content', items: ['Photography', 'Videography', 'Reel edit & grade', 'CGI & AI content', 'Social direction'] },
-	{ id: 'digital', label: 'Digital', items: ['Website design', 'Website build', 'UX/UI', 'Landing page', 'Shop or CMS'] },
+	{ id: 'brand', label: 'Brand', items: ['Identity & wordmark', 'Packaging', 'Type & lettering', 'Brand guidelines', 'A rebrand'] },
+	{ id: 'direction', label: 'Direction', items: ['Art direction', 'A campaign', 'Creative direction', 'A shoot', 'Set & styling'] },
+	{ id: 'content', label: 'Content', items: ['Photography', 'Videography', 'A reel edit & grade', 'CGI & AI content', 'Social direction'] },
+	{ id: 'digital', label: 'Digital', items: ['A website', 'A landing page', 'UX/UI', 'A shop or CMS'] },
 	{ id: 'print', label: 'Print & objects', items: ['Editorial', 'Posters', 'Merch', 'Stickers', 'Menus & collateral'] },
 ];
-const STAGE = ['Just an idea', 'I have a brief', 'Halfway in', 'Needs a rethink'];
-const WHEN = ['Yesterday', 'This month', 'Next few months', 'Only exploring'];
+const STAGE = ['just an idea', 'already a brief', 'halfway in', 'in need of a rethink'];
+const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm looking"];
 ---
 
 <html lang="en">
@@ -21,12 +21,19 @@ const WHEN = ['Yesterday', 'This month', 'Next few months', 'Only exploring'];
 		<title>About — Farah Awada</title>
 		<style>
 			@font-face {
-				font-family: 'Anton';
-				src: url('/fonts/Anton-Regular.ttf') format('truetype');
-				font-weight: 400;
+				font-family: 'ATP Casualte';
+				src: url('/fonts/ATPCasualte-Light.woff2') format('woff2'),
+					url('/fonts/ATPCasualte-Light.woff') format('woff');
+				font-weight: 300;
 				font-display: swap;
 			}
 			:root {
+				/* SF Pro without shipping it. Apple's licence covers interfaces
+				   on its own platforms, not serving the file from a website,
+				   and this stack resolves to that very font on a Mac or an
+				   iPhone and to the local UI face everywhere else. */
+				--ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+				--title: 'ATP Casualte', 'Helvetica Neue', sans-serif;
 				--hot: #ff66e5;
 				--ink: #ffffff;
 				--bg: #000000;
@@ -39,27 +46,18 @@ const WHEN = ['Yesterday', 'This month', 'Next few months', 'Only exploring'];
 				-webkit-font-smoothing: antialiased;
 				transition: background 0.5s var(--ease), color 0.5s var(--ease);
 			}
-			/* The inverted state is a real invert, not a second palette: the
-			   ground and the ink swap and the pink is left where it is. */
-			body[data-inv] { --ink: #000000; --bg: #ffffff; }
-
-			.pressed {
-				font-family: 'Anton', 'Helvetica Neue', sans-serif; font-weight: 400;
-				text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.88;
-				/* Anton is already compressed, so a small squeeze and a
-				   vertical stretch is all the pressing it needs. */
-				transform: scaleY(1.24); transform-origin: 50% 100%;
-			}
+			/* A real invert: ground and ink swap, the pink stays put. */
+			body[data-inv] { --ink: #0a0a0a; --bg: #f4f2ef; }
 
 			.wrap {
-				display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+				display: grid; grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.24fr);
 				gap: clamp(2rem, 6vw, 6rem);
 				max-width: 1500px; margin: 0 auto;
 				padding: clamp(1.4rem, 4vw, 3rem) clamp(1.2rem, 4vw, 3.5rem) clamp(4rem, 10vh, 8rem);
 			}
 			@media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
 
-			/* ---- left: the information ---- */
+			/* ---- left: her, and the facts ---- */
 			.info { position: sticky; top: clamp(1.4rem, 4vw, 3rem); align-self: start; }
 			@media (max-width: 900px) { .info { position: static; } }
 			.mark {
@@ -69,163 +67,134 @@ const WHEN = ['Yesterday', 'This month', 'Next few months', 'Only exploring'];
 			}
 			.mark i { font-style: normal; display: inline-block; min-width: 0.64em; text-align: center; }
 			.mark:hover { color: var(--hot); }
-			.info dl { margin: clamp(2rem, 5vh, 3.4rem) 0 0; display: grid; gap: 1.5rem; }
+
+			/* The round film she already has, kept as it is on the live site. */
+			.film {
+				margin: clamp(1.6rem, 4vh, 2.6rem) 0 0;
+				width: clamp(9rem, 17vw, 15rem); aspect-ratio: 1;
+				overflow: hidden; border-radius: 50%; background: #0a0a0a;
+			}
+			.film video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+			.info dl { margin: clamp(1.6rem, 4vh, 2.6rem) 0 0; display: grid; gap: 1.35rem; }
 			.info dt {
-				font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase;
-				opacity: 0.5; margin-bottom: 0.4rem;
+				font-family: var(--ui); font-size: 0.63rem; letter-spacing: 0.18em;
+				text-transform: uppercase; opacity: 0.45; margin-bottom: 0.35rem;
 			}
 			.info dd { margin: 0; font-size: clamp(0.88rem, 1.6vw, 1rem); line-height: 1.45; }
 			.info a { color: var(--ink); text-decoration: none; border-bottom: 1px solid currentColor; }
 			.info a:hover { color: var(--hot); border-color: var(--hot); }
-			.disc { display: flex; flex-wrap: wrap; gap: 0.3rem 0.85rem; }
-			.disc span { font-size: 0.82rem; opacity: 0.72; }
+			.disc { display: flex; flex-wrap: wrap; gap: 0.25rem 0.8rem; }
+			.disc span { font-size: 0.82rem; opacity: 0.7; }
 
-			/* ---- right: the words, and the request ---- */
+			/* ---- right: the words ---- */
 			.lead {
-				margin: 0; padding-top: 0.45em;
-				font-size: clamp(2.6rem, 7.4vw, 6rem);
-				transition: color 0.5s var(--ease), text-shadow 0.5s var(--ease);
+				margin: 0; padding-top: 0.4em;
+				font-family: var(--title); font-weight: 400;
+				font-size: clamp(2.5rem, 7vw, 5.6rem);
+				text-transform: uppercase; line-height: 0.96;
+				/* Casualte's light forms close up on each other at this size,
+				   so the track opens rather than tightens. */
+				letter-spacing: 0.015em;
+				transform: scaleY(1.2); transform-origin: 50% 100%;
+				/* Glass: a mirror ramp clipped to the letters, genuinely
+				   transparent where the light falls off, so the ground reads
+				   through the type instead of the type sitting on it. */
+				color: transparent;
+				background-image: linear-gradient(
+					168deg,
+					rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.3) 26%,
+					rgba(255, 255, 255, 0.9) 44%, rgba(255, 255, 255, 0.22) 62%,
+					rgba(255, 255, 255, 0.76) 80%, rgba(255, 255, 255, 0.32) 100%
+				);
+				-webkit-background-clip: text; background-clip: text;
+				/* A text-shadow would paint on the glyph and kill the
+				   transparency, so the lift comes from a blurred copy behind. */
+				filter: drop-shadow(0 2px 22px rgba(0, 0, 0, 0.75));
 			}
-			.lead em { font-style: normal; }
+			.lead em {
+				font-style: normal; color: transparent;
+				background-image: linear-gradient(
+					168deg,
+					rgba(255, 102, 229, 1) 0%, rgba(255, 102, 229, 0.36) 30%,
+					rgba(255, 168, 242, 0.96) 48%, rgba(255, 102, 229, 0.3) 70%,
+					rgba(255, 102, 229, 0.85) 100%
+				);
+				-webkit-background-clip: text; background-clip: text;
+			}
+			body[data-inv] .lead {
+				background-image: linear-gradient(
+					168deg,
+					rgba(10, 10, 10, 0.95) 0%, rgba(10, 10, 10, 0.26) 26%,
+					rgba(10, 10, 10, 0.88) 44%, rgba(10, 10, 10, 0.2) 62%,
+					rgba(10, 10, 10, 0.72) 80%, rgba(10, 10, 10, 0.3) 100%
+				);
+				filter: drop-shadow(0 2px 16px rgba(0, 0, 0, 0.18));
+			}
 
-			/* Two ways of pressing it, both real rather than a squeeze.
-
-			   Deboss: the type is stamped into the ground, so it is barely
-			   lighter than the ground itself and you read it by the light
-			   caught on its lower lip and the hard shadow under the top edge.
-			   Light is treated as coming from above, which is why the
-			   highlight sits below the letterform and never above it. */
-			body[data-press='deboss'] .lead {
-				color: #262626;
-				text-shadow:
-					0 2px 1px rgba(255, 255, 255, 0.32),
-					0 3px 3px rgba(255, 255, 255, 0.1),
-					0 -1px 1px rgba(0, 0, 0, 0.95);
-			}
-			body[data-press='deboss'] .lead em {
-				color: #51203f;
-				text-shadow:
-					0 2px 1px rgba(255, 102, 229, 0.62),
-					0 3px 3px rgba(255, 102, 229, 0.18),
-					0 -1px 1px rgba(0, 0, 0, 0.95);
-			}
-			/* Inverted, the light still comes from above, so the stamp flips:
-			   the shadow goes below and the lit lip above. */
-			body[data-inv][data-press='deboss'] .lead {
-				color: #e6e6e6;
-				text-shadow:
-					0 2px 1px rgba(0, 0, 0, 0.3),
-					0 -1px 1px rgba(255, 255, 255, 0.9);
-			}
-			body[data-inv][data-press='deboss'] .lead em {
-				color: #ffc8f2;
-				text-shadow:
-					0 2px 2px rgba(214, 0, 160, 0.45),
-					0 -1px 1px rgba(255, 255, 255, 0.9);
-			}
-
-			/* Glow: the same pressed edges, but the type is lit and throws
-			   colour onto the ground around it. Three stacked blurs rather
-			   than one, so the falloff is not a flat halo. */
-			body[data-press='glow'] .lead {
-				color: #ffffff;
-				text-shadow:
-					0 1px 0 rgba(0, 0, 0, 0.9),
-					0 -1px 0 rgba(255, 255, 255, 0.25),
-					0 0 16px rgba(255, 102, 229, 0.38),
-					0 0 46px rgba(255, 102, 229, 0.26),
-					0 0 92px rgba(255, 102, 229, 0.14);
-			}
-			body[data-press='glow'] .lead em {
-				color: var(--hot);
-				text-shadow:
-					0 1px 0 rgba(0, 0, 0, 0.9),
-					0 0 14px rgba(255, 102, 229, 0.75),
-					0 0 40px rgba(255, 102, 229, 0.5),
-					0 0 96px rgba(255, 102, 229, 0.3);
-			}
-			body[data-inv][data-press='glow'] .lead {
-				color: #111;
-				text-shadow:
-					0 1px 0 rgba(255, 255, 255, 0.9),
-					0 0 18px rgba(255, 102, 229, 0.5),
-					0 0 54px rgba(255, 102, 229, 0.3);
-			}
-			body[data-inv][data-press='glow'] .lead em { color: #d600a0; }
-
-			.press {
-				display: flex; gap: 0.35rem; margin-top: 1.2rem;
-				font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase;
-			}
-			.press button {
-				appearance: none; cursor: pointer; font: inherit; color: var(--ink);
-				background: transparent; padding: 0.5em 0.9em; border-radius: 100px;
-				border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
-				transition: background 0.34s var(--ease), color 0.34s var(--ease), border-color 0.34s var(--ease);
-			}
-			.press button[aria-pressed='true'] { background: var(--hot); border-color: var(--hot); color: #000; }
-			.said { margin: clamp(2rem, 4.5vh, 3rem) 0 0; max-width: 46ch; }
+			.said { margin: clamp(2.2rem, 5vh, 3.2rem) 0 0; max-width: 46ch; }
 			.said p { margin: 0 0 1rem; font-size: clamp(0.98rem, 1.8vw, 1.16rem); line-height: 1.55; }
 			.said p:last-child { margin-bottom: 0; }
-			.said b { font-weight: 500; }
 
-			.step { margin-top: clamp(2.6rem, 6vh, 4rem); }
-			.step__n {
-				display: flex; align-items: baseline; gap: 0.7rem; margin-bottom: 1.1rem;
-				font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.5;
+			/* ---- the brief, as a sentence ---- */
+			.ask { margin-top: clamp(2.8rem, 7vh, 4.5rem); }
+			.ask__h {
+				margin: 0 0 1.4rem; font-family: var(--title); font-weight: 400;
+				font-size: clamp(1.3rem, 3vw, 2rem); text-transform: uppercase;
+				letter-spacing: 0.02em;
 			}
-			.step__n b { font-weight: 400; color: var(--hot); opacity: 1; }
-
-			.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.1rem; }
+			.tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 1rem; }
 			.pill {
-				appearance: none; cursor: pointer; font: inherit;
-				padding: 0.62em 1.05em; border-radius: 100px;
-				border: 1px solid color-mix(in srgb, var(--ink) 32%, transparent);
+				appearance: none; cursor: pointer; font-family: var(--ui);
+				padding: 0.6em 1em; border-radius: 100px;
+				border: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
 				background: transparent; color: var(--ink);
-				font-size: clamp(0.76rem, 1.5vw, 0.88rem); line-height: 1;
+				font-size: clamp(0.74rem, 1.4vw, 0.84rem); line-height: 1;
 				transition: background 0.34s var(--ease), color 0.34s var(--ease), border-color 0.34s var(--ease);
 			}
 			.pill:hover { border-color: var(--ink); }
-			/* Chosen inverts: the pink fills and the label punches out of it. */
 			.pill[aria-selected='true'], .pill[aria-pressed='true'] {
 				background: var(--hot); border-color: var(--hot); color: #000;
 			}
-			.opts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+			.opts { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 			.opts[hidden] { display: none; }
 
-			.tally {
-				margin-top: clamp(2.4rem, 5vh, 3.4rem);
-				border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
-				padding-top: 1.4rem;
+			.line { margin-top: clamp(1.8rem, 4vh, 2.6rem); }
+			.line__l {
+				font-family: var(--ui); font-size: 0.63rem; letter-spacing: 0.18em;
+				text-transform: uppercase; opacity: 0.45;
 			}
-			.tally__h { font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.5; }
-			.tally__l { margin: 0.8rem 0 0; font-size: clamp(1rem, 2vw, 1.22rem); line-height: 1.5; }
-			.tally__l span { color: var(--hot); }
+			/* The brief reads back as a sentence, not a receipt. */
+			.sentence {
+				margin: 0.7rem 0 0; font-size: clamp(1.05rem, 2.2vw, 1.5rem);
+				line-height: 1.45; font-weight: 400; max-width: 34ch;
+			}
+			.sentence u { text-decoration: none; color: var(--hot); }
+			.sentence i { font-style: normal; opacity: 0.35; }
 
-			.fields { margin-top: 1.6rem; display: grid; gap: 0.8rem; max-width: 42rem; }
+			.fields { margin-top: clamp(2rem, 4.5vh, 3rem); display: grid; gap: 0.8rem; max-width: 42rem; }
 			.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
 			@media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
 			.fields input, .fields textarea {
 				font: inherit; color: var(--ink); background: transparent;
-				border: 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+				border: 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
 				padding: 0.75rem 0; border-radius: 0;
 				transition: border-color 0.34s var(--ease);
 			}
 			.fields input:focus, .fields textarea:focus { outline: none; border-color: var(--hot); }
-			.fields textarea { resize: vertical; min-height: 5.5rem; }
-			.fields ::placeholder { color: color-mix(in srgb, var(--ink) 42%, transparent); }
+			.fields textarea { resize: vertical; min-height: 5rem; }
+			.fields ::placeholder { color: color-mix(in srgb, var(--ink) 38%, transparent); }
 
 			.send {
-				justify-self: start; margin-top: 0.8rem; cursor: pointer; font: inherit;
+				justify-self: start; margin-top: 0.7rem; cursor: pointer; font-family: var(--ui);
 				display: inline-flex; align-items: center; gap: 0.6em;
 				padding: 0.85em 1.6em; border-radius: 100px;
 				border: 1px solid var(--ink); background: transparent; color: var(--ink);
-				font-size: clamp(0.72rem, 1.4vw, 0.84rem); letter-spacing: 0.14em; text-transform: uppercase;
+				font-size: clamp(0.72rem, 1.4vw, 0.82rem); letter-spacing: 0.1em; text-transform: uppercase;
 				transition: background 0.34s var(--ease), color 0.34s var(--ease), border-color 0.34s var(--ease);
 			}
 			.send:hover { background: var(--hot); border-color: var(--hot); color: #000; }
-
-			.note { margin-top: 1rem; font-size: 0.74rem; opacity: 0.45; max-width: 40ch; line-height: 1.5; }
+			.note { margin-top: 0.9rem; font-size: 0.74rem; opacity: 0.4; max-width: 40ch; line-height: 1.5; }
 
 			@media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
 		</style>
@@ -233,18 +202,20 @@ const WHEN = ['Yesterday', 'This month', 'Next few months', 'Only exploring'];
 	<body>
 		<div class="wrap">
 			<aside class="info">
-				<button class="mark" type="button" data-inv title="Invert">
+				<button class="mark" type="button" data-invert title="Invert">
 					<i>F</i><i data-slot>X</i><i>R</i><i data-slot>X</i><i>H</i>
 				</button>
+
+				<figure class="film">
+					<video autoplay muted loop playsinline disablepictureinpicture preload="metadata" poster="/video/about-poster.jpg">
+						<source src="/video/about.webm" type="video/webm" />
+						<source src="/video/about.mp4" type="video/mp4" />
+					</video>
+				</figure>
+
 				<dl>
-					<div>
-						<dt>Who</dt>
-						<dd>Farah Awada — multidisciplinary designer.</dd>
-					</div>
-					<div>
-						<dt>Based in</dt>
-						<dd>Spain, UAE &amp; wherever work takes me.</dd>
-					</div>
+					<div><dt>Who</dt><dd>Farah Awada — multidisciplinary designer.</dd></div>
+					<div><dt>Based in</dt><dd>Spain, UAE &amp; wherever work takes me.</dd></div>
 					<div>
 						<dt>Works across</dt>
 						<dd class="disc">
@@ -252,74 +223,60 @@ const WHEN = ['Yesterday', 'This month', 'Next few months', 'Only exploring'];
 							<span>Videography</span><span>Illustration</span><span>CGI</span>
 						</dd>
 					</div>
-					<div>
-						<dt>Direct</dt>
-						<dd><a href="mailto:farah@fxrxh.com">farah@fxrxh.com</a></dd>
-					</div>
-					<div>
-						<dt>Elsewhere</dt>
-						<dd><a href="https://instagram.com/02fwa" rel="me">Instagram</a></dd>
-					</div>
-					<div>
-						<dt>Index</dt>
-						<dd><a href="/work">Work</a> · <a href="/about#rates">Rates</a></dd>
-					</div>
+					<div><dt>Direct</dt><dd><a href="mailto:farah@fxrxh.com">farah@fxrxh.com</a></dd></div>
+					<div><dt>Elsewhere</dt><dd><a href="https://instagram.com/02fwa" rel="me">Instagram</a></dd></div>
+					<div><dt>Index</dt><dd><a href="/work">Work</a> · <a href="/about#rates">Rates</a></dd></div>
 				</dl>
 			</aside>
 
 			<main>
-				<h1 class="lead pressed">Tell me what<br />you're <em>building</em>.</h1>
-				<div class="press" data-press-ctl>
-					<button type="button" data-press="deboss" aria-pressed="false">Pressed</button>
-					<button type="button" data-press="glow" aria-pressed="true">Glow</button>
-				</div>
+				<h1 class="lead">Tell me what<br />you're <em>building</em>.</h1>
 
 				<div class="said">
 					<p>
 						I work across graphic design, art direction, photography, videography,
 						illustration and CGI — usually more than one of them on the same job,
-						which is the point.
+						which is rather the point.
 					</p>
 					<p>
 						Directing and editing AI-generated content and CGI video alongside work
-						shot on camera. <b>Pick what you need below and it writes the brief for you.</b>
+						shot on camera. Tell me roughly what you're after and I'll come back
+						with how I'd approach it.
 					</p>
 				</div>
 
-				<section class="step">
-					<div class="step__n"><b>01</b> What do you need</div>
-					<div class="tabs" role="tablist" data-tabs>
+				<section class="ask">
+					<h2 class="ask__h">What are we making?</h2>
+					<div class="tabs" role="tablist">
 						{GROUPS.map((g, i) => (
 							<button class="pill" type="button" role="tab" data-tab={g.id} aria-selected={i === 0 ? 'true' : 'false'}>{g.label}</button>
 						))}
 					</div>
 					{GROUPS.map((g, i) => (
 						<div class="opts" data-panel={g.id} hidden={i !== 0}>
-							{g.items.map((it) => (
-								<button class="pill" type="button" data-pick={it} aria-pressed="false">{it}</button>
-							))}
+							{g.items.map((it) => <button class="pill" type="button" data-pick={it} aria-pressed="false">{it}</button>)}
 						</div>
 					))}
-				</section>
 
-				<section class="step">
-					<div class="step__n"><b>02</b> Where it is now</div>
-					<div class="opts" data-one="stage">
-						{STAGE.map((s) => <button class="pill" type="button" data-pick={s} aria-pressed="false">{s}</button>)}
+					<div class="line">
+						<div class="line__l">Where it's at</div>
+						<div class="opts" data-one="stage">
+							{STAGE.map((x) => <button class="pill" type="button" data-pick={x} aria-pressed="false">{x}</button>)}
+						</div>
+					</div>
+
+					<div class="line">
+						<div class="line__l">When you need it</div>
+						<div class="opts" data-one="when">
+							{WHEN.map((x) => <button class="pill" type="button" data-pick={x} aria-pressed="false">{x}</button>)}
+						</div>
+					</div>
+
+					<div class="line">
+						<div class="line__l">So, in a sentence</div>
+						<p class="sentence" data-sentence><i>Pick a few things above and this writes itself.</i></p>
 					</div>
 				</section>
-
-				<section class="step">
-					<div class="step__n"><b>03</b> When you need it</div>
-					<div class="opts" data-one="when">
-						{WHEN.map((s) => <button class="pill" type="button" data-pick={s} aria-pressed="false">{s}</button>)}
-					</div>
-				</section>
-
-				<div class="tally">
-					<div class="tally__h">Your brief so far</div>
-					<p class="tally__l" data-tally>Nothing picked yet — start above.</p>
-				</div>
 
 				<form class="fields" data-form>
 					<div class="two">
@@ -327,11 +284,11 @@ const WHEN = ['Yesterday', 'This month', 'Next few months', 'Only exploring'];
 						<input name="email" type="email" placeholder="Email" autocomplete="email" required />
 					</div>
 					<input name="org" placeholder="Company or project" autocomplete="organization" />
-					<textarea name="more" placeholder="Anything else I should know"></textarea>
-					<button class="send" type="submit">Send the brief &rarr;</button>
+					<textarea name="more" placeholder="Anything else worth knowing"></textarea>
+					<button class="send" type="submit">Send it &rarr;</button>
 				</form>
-				<p class="note" data-note>
-					This opens your mail app with the brief written out, so you can read it
+				<p class="note">
+					This opens your own mail app with the brief written out, so you can read it
 					before anything is sent.
 				</p>
 			</main>
@@ -347,25 +304,11 @@ const WHEN = ['Yesterday', 'This month', 'Next few months', 'Only exploring'];
 					slots.forEach((s, i) => setTimeout(() => { s.textContent = flip ? 'A' : 'X'; }, i * 150));
 				}, 3400);
 			}
-			// Which press to use. Glow to start; the choice sticks for the visit.
-			const setPress = (v) => {
-				document.body.setAttribute('data-press', v);
-				document.querySelectorAll('[data-press-ctl] button').forEach((b) =>
-					b.setAttribute('aria-pressed', String(b.dataset.press === v)),
-				);
-			};
-			setPress('glow');
-			document.querySelector('[data-press-ctl]').addEventListener('click', (e) => {
-				const b = e.target.closest('button');
-				if (b) setPress(b.dataset.press);
-			});
-
-			document.querySelector('[data-inv]').addEventListener('click', () => {
+			document.querySelector('[data-invert]').addEventListener('click', () => {
 				document.body.toggleAttribute('data-inv');
 			});
 
-			// One group of services on show at a time, the way the rates panel
-			// does it, so the list never crowds the page.
+			// One group on show at a time, so the list never crowds the page.
 			const tabs = [...document.querySelectorAll('[data-tab]')];
 			tabs.forEach((t) => {
 				t.addEventListener('click', () => {
@@ -376,66 +319,62 @@ const WHEN = ['Yesterday', 'This month', 'Next few months', 'Only exploring'];
 				});
 			});
 
-			const tally = document.querySelector('[data-tally]');
-			const picked = () => [...document.querySelectorAll('[data-pick][aria-pressed="true"]')];
-			function one(el) {
-				// Stage and timing are single answers; services are not.
-				const group = el.closest('[data-one]');
-				if (!group) return false;
-				group.querySelectorAll('[data-pick]').forEach((o) => {
-					if (o !== el) o.setAttribute('aria-pressed', 'false');
-				});
-				return true;
+			const sentence = document.querySelector('[data-sentence]');
+			const lit = (sel) => [...document.querySelectorAll(sel)];
+			const services = () => lit('[data-pick][aria-pressed="true"]').filter((b) => !b.closest('[data-one]')).map((b) => b.dataset.pick);
+			const single = (k) => document.querySelector(`[data-one="${k}"] [aria-pressed="true"]`)?.dataset.pick || '';
+
+			function list(xs) {
+				if (xs.length === 1) return xs[0];
+				if (xs.length === 2) return xs[0] + ' and ' + xs[1];
+				return xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1];
 			}
 			function render() {
-				const all = picked().map((b) => b.dataset.pick);
-				const svc = picked().filter((b) => !b.closest('[data-one]')).map((b) => b.dataset.pick);
-				const stage = document.querySelector('[data-one="stage"] [aria-pressed="true"]');
-				const when = document.querySelector('[data-one="when"] [aria-pressed="true"]');
-				if (!all.length) {
-					tally.textContent = 'Nothing picked yet — start above.';
+				const svc = services(), st = single('stage'), wh = single('when');
+				if (!svc.length && !st && !wh) {
+					sentence.innerHTML = '<i>Pick a few things above and this writes itself.</i>';
 					return;
 				}
 				const bits = [];
-				if (svc.length) bits.push(svc.map((s) => `<span>${s}</span>`).join(', '));
-				if (stage) bits.push(stage.dataset.pick);
-				if (when) bits.push(when.dataset.pick);
-				tally.innerHTML = bits.join(' · ');
+				bits.push(svc.length ? `I'm after <u>${list(svc).toLowerCase()}</u>` : `I'm after <i>something</i>`);
+				if (st) bits.push(`It's <u>${st}</u>`);
+				if (wh) bits.push(`and I need it <u>${wh}</u>`);
+				// Two clauses join with a full stop, three read on.
+				sentence.innerHTML =
+					bits[0] + '. ' + (bits[1] ? bits[1] : '') + (bits[2] ? ' ' + bits[2] : '') + '.';
 			}
 			document.addEventListener('click', (e) => {
 				const b = e.target.closest('[data-pick]');
 				if (!b) return;
 				const on = b.getAttribute('aria-pressed') === 'true';
-				if (one(b)) b.setAttribute('aria-pressed', String(!on));
-				else b.setAttribute('aria-pressed', String(!on));
+				const group = b.closest('[data-one]');
+				// Stage and timing are one answer each; services are not.
+				if (group) group.querySelectorAll('[data-pick]').forEach((o) => { if (o !== b) o.setAttribute('aria-pressed', 'false'); });
+				b.setAttribute('aria-pressed', String(!on));
 				render();
 			});
 
-			// The brief goes out as a mail your own client opens, so nothing
-			// is sent without you seeing it and there is no backend to trust.
+			// The brief leaves as a mail your own client opens, so nothing is
+			// sent without being read and there is no backend to trust.
 			document.querySelector('[data-form]').addEventListener('submit', (e) => {
 				e.preventDefault();
 				const f = new FormData(e.target);
-				const svc = picked().filter((b) => !b.closest('[data-one]')).map((b) => b.dataset.pick);
-				const stage = document.querySelector('[data-one="stage"] [aria-pressed="true"]');
-				const when = document.querySelector('[data-one="when"] [aria-pressed="true"]');
+				const svc = services();
 				const lines = [
 					`Name: ${f.get('name') || ''}`,
 					`Email: ${f.get('email') || ''}`,
 					f.get('org') ? `Company or project: ${f.get('org')}` : '',
 					'',
-					`Needs: ${svc.length ? svc.join(', ') : '—'}`,
-					`Stage: ${stage ? stage.dataset.pick : '—'}`,
-					`Timing: ${when ? when.dataset.pick : '—'}`,
+					`After: ${svc.length ? list(svc) : '—'}`,
+					`Where it's at: ${single('stage') || '—'}`,
+					`Needed: ${single('when') || '—'}`,
 					'',
 					f.get('more') ? `Notes:\n${f.get('more')}` : '',
 				].filter((l) => l !== '');
 				const subject = svc.length ? `Project — ${svc.slice(0, 3).join(', ')}` : 'Project enquiry';
 				location.href =
-					'mailto:farah@fxrxh.com?subject=' +
-					encodeURIComponent(subject) +
-					'&body=' +
-					encodeURIComponent(lines.join('\n'));
+					'mailto:farah@fxrxh.com?subject=' + encodeURIComponent(subject) +
+					'&body=' + encodeURIComponent(lines.join('\n'));
 			});
 		</script>
 	</body>

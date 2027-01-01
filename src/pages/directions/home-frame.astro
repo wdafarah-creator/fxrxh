@@ -29,12 +29,18 @@ const CHANNELS = artDirection
 		<title>FXRXH</title>
 		<style>
 			@font-face {
-				font-family: 'Anton';
-				src: url('/fonts/Anton-Regular.ttf') format('truetype');
-				font-weight: 400;
+				font-family: 'ATP Casualte';
+				src: url('/fonts/ATPCasualte-Light.woff2') format('woff2'),
+					url('/fonts/ATPCasualte-Light.woff') format('woff');
+				font-weight: 300;
 				font-display: swap;
 			}
 			:root {
+				/* SF Pro, without shipping it. Apple's licence covers use in
+				   interfaces on its platforms, not serving the file from a
+				   website, and the system stack resolves to the very same
+				   font on her Mac and on any iPhone. */
+				--ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
 				--hot: #ff66e5;
 				--ink: #ffffff;
 				--bg: #000000;
@@ -59,7 +65,7 @@ const CHANNELS = artDirection
 			/* Grounds. The room the frame sits in. */
 			body[data-bg='white'] { --bg: #f4f2ef; --ink: #0a0a0a; }
 			body[data-bg='pink'] { --bg: #ffe9fa; --ink: #12070f; }
-			body[data-bg='dither'] { --bg: #000000; --ink: #ffffff; }
+			body[data-bg='ink'] { --bg: #050308; --ink: #ffffff; }
 			body[data-bg='liquid'] { --bg: #07060a; --ink: #ffffff; }
 			body[data-bg='white'] .spill,
 			body[data-bg='pink'] .spill { display: none; }
@@ -71,14 +77,27 @@ const CHANNELS = artDirection
 				position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%;
 				pointer-events: none; opacity: 0; transition: opacity 0.6s var(--ease);
 			}
-			body[data-bg='dither'] .ground--dither,
+			body[data-bg='ink'] .ground--ink { opacity: 1; }
 			body[data-bg='liquid'] .ground--liquid { opacity: 1; }
-			.ground--dither {
-				image-rendering: pixelated;
-				/* The bar and the plate live at the edges, so the texture is
-				   faded out of those bands rather than fought with a scrim. */
-				-webkit-mask-image: linear-gradient(transparent 0, #000 13%, #000 85%, transparent 100%);
-				mask-image: linear-gradient(transparent 0, #000 13%, #000 85%, transparent 100%);
+			/* Ink rather than pixels. Two plates of colour chase the cursor
+			   at different rates, so they separate as you move and come back
+			   together when you stop — the misregistration you get off a riso
+			   or an offset press, which is where this belongs rather than in
+			   a dot matrix. Paper grain sits over both. */
+			.ground--ink {
+				background:
+					radial-gradient(38vw 38vw at calc(var(--ix, 50) * 1%) calc(var(--iy, 45) * 1%),
+						rgba(255, 102, 229, 0.5), transparent 62%),
+					radial-gradient(30vw 30vw at calc(var(--jx, 50) * 1%) calc(var(--jy, 45) * 1%),
+						rgba(90, 160, 255, 0.34), transparent 66%),
+					radial-gradient(52vw 46vw at calc(var(--kx, 50) * 1%) calc(var(--ky, 45) * 1%),
+						rgba(255, 196, 120, 0.16), transparent 70%);
+				filter: blur(14px) saturate(1.15);
+			}
+			.ground--ink::after {
+				content: ''; position: absolute; inset: 0;
+				background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23p)'/%3E%3C/svg%3E");
+				mix-blend-mode: overlay; opacity: 0.16;
 			}
 			.ground--liquid { mix-blend-mode: screen; filter: blur(0.6px); opacity: 0; }
 			body[data-bg='liquid'] .ground--liquid { opacity: 0.6; }
@@ -176,16 +195,13 @@ const CHANNELS = artDirection
 			.osd {
 				position: absolute; z-index: 9; left: 7.5%; top: 10%;
 				font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
-				color: var(--hot); font-size: clamp(0.66rem, 1.3vw, 0.9rem);
-				letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.7;
+				color: var(--hot); font-size: clamp(0.5rem, 0.85vw, 0.62rem);
+				letter-spacing: 0.16em; text-transform: uppercase; line-height: 1.6;
 				text-shadow: 0 0 10px rgba(255, 102, 229, 0.6);
 				opacity: 0; transition: opacity 0.5s var(--ease);
 			}
 			body[data-tv] .osd { opacity: 1; }
-			.osd b { display: block; font-weight: 400; font-size: 1.5em; letter-spacing: 0.05em; }
-			.osd__rec { display: inline-flex; align-items: center; gap: 0.5em; }
-			.osd__rec s { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--hot); animation: blink 1.4s steps(1) infinite; }
-			@keyframes blink { 50% { opacity: 0; } }
+			.osd b { display: block; font-weight: 400; letter-spacing: 0.14em; }
 
 			/* ---- the plate under the frame: what is on, and the way out ---- */
 			.plate {
@@ -198,27 +214,50 @@ const CHANNELS = artDirection
 			}
 			body[data-tv] .plate { opacity: 1; transform: none; }
 			.plate h2 {
-				margin: 0; font-family: 'Anton', 'Helvetica Neue', sans-serif;
+				margin: 0; font-family: 'ATP Casualte', 'Helvetica Neue', sans-serif;
 				font-size: clamp(1.5rem, 4.6vw, 3.4rem); font-weight: 400;
-				letter-spacing: -0.02em; line-height: 0.9; text-align: center;
-				/* Pressed: Anton is already compressed, so a little squeeze and
-				   a vertical stretch is all it needs. */
+				/* Casualte's light forms close up on each other at display
+				   size, so the track opens instead of tightening. */
+				letter-spacing: 0.02em; line-height: 0.95; text-align: center;
+				/* Glass, not paint: the fill is a mirror ramp clipped to the
+				   letters, and its dimmer bands are genuinely transparent, so
+				   the ground reads through the type where the light falls off. */
+				color: transparent;
+				background-image: linear-gradient(
+					168deg,
+					rgba(255, 255, 255, 0.96) 0%,
+					rgba(255, 255, 255, 0.3) 26%,
+					rgba(255, 255, 255, 0.88) 44%,
+					rgba(255, 255, 255, 0.22) 62%,
+					rgba(255, 255, 255, 0.72) 80%,
+					rgba(255, 255, 255, 0.3) 100%
+				);
+				-webkit-background-clip: text;
+				background-clip: text;
+				/* Pressed. Casualte is a light face rather than a compressed
+				   one, so the squeeze has to do the work the weight used to:
+				   a tighter track and a taller stretch than a heavy grotesk
+				   needs, and no more, or the thin strokes start to smear. */
 				transform: scaleY(1.22); transform-origin: 50% 100%;
-				text-transform: uppercase; text-shadow: 0 2px 26px rgba(0, 0, 0, 0.9);
+				text-transform: uppercase;
+				/* A shadow would land on the glyph and kill the transparency,
+				   so the lift comes from a blurred copy behind instead. */
+				filter: drop-shadow(0 2px 18px rgba(0, 0, 0, 0.85));
 			}
 			.go {
 				pointer-events: auto; display: inline-flex; align-items: center; gap: 0.6em;
 				margin-top: 0.5rem; padding: 0.7em 1.3em;
 				border: 1px solid var(--ink); border-radius: 100px;
 				background: transparent; color: var(--ink); text-decoration: none;
-				font-size: clamp(0.66rem, 1.3vw, 0.78rem); letter-spacing: 0.16em; text-transform: uppercase;
+				font-family: var(--ui);
+				font-size: clamp(0.66rem, 1.3vw, 0.78rem); letter-spacing: 0.12em; text-transform: uppercase;
 				transition: background 0.4s var(--ease), color 0.4s var(--ease), border-color 0.4s var(--ease);
 			}
 			/* Inverted on hover: the button fills and the type punches out. */
 			.go:hover { background: var(--hot); border-color: var(--hot); color: #000; }
 
 			.hint {
-				text-align: center; font-size: clamp(0.62rem, 1.2vw, 0.74rem);
+				text-align: center; font-family: var(--ui); font-size: clamp(0.62rem, 1.2vw, 0.74rem);
 				letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink);
 				opacity: 0; transition: opacity 0.6s var(--ease); pointer-events: none;
 				height: 0.9em;
@@ -250,29 +289,32 @@ const CHANNELS = artDirection
 			}
 			.mark i { font-style: normal; display: inline-block; min-width: 0.64em; text-align: center; }
 			nav { display: flex; gap: clamp(0.8rem, 2.2vw, 1.8rem); }
+			/* No block. The word rolls: it lifts out of its own box while a
+			   pink copy of it rises into the gap, and a hairline draws in
+			   underneath. The mask is what keeps both halves inside the
+			   slot so nothing is seen arriving. */
 			nav a {
-				position: relative; color: #fff; text-decoration: none;
+				position: relative; display: block; overflow: hidden;
+				color: #fff; text-decoration: none; font-family: var(--ui);
 				font-size: clamp(0.68rem, 1.35vw, 0.82rem);
-				letter-spacing: 0.14em; text-transform: uppercase;
-				padding: 0.34em 0.5em; isolation: isolate;
+				letter-spacing: 0.1em; text-transform: uppercase;
+				padding-bottom: 0.4em;
 			}
-			/* A marker stroke, drawn the way one actually lands: it wipes in
-			   from the left, sits slightly low and slightly askew, and the
-			   word rides on top of it. */
-			nav a::before {
-				content: ''; position: absolute; z-index: -1;
-				left: 0; right: 0; top: 0.12em; bottom: 0.02em;
-				background: var(--hot); transform-origin: 0 50%;
-				transform: scaleX(0) skewX(-9deg);
-				transition: transform 0.42s var(--ease);
+			nav a span { display: block; transition: transform 0.4s var(--ease); }
+			nav a span::after {
+				content: attr(data-w); position: absolute; left: 0; top: 100%;
+				color: var(--hot);
 			}
-			nav a:hover::before, nav a:focus-visible::before { transform: scaleX(1) skewX(-9deg); }
-			nav a:hover, nav a:focus-visible { color: #000; }
-			/* Under difference a pink block would come back inverted, so the
-			   bar drops out of that blend while a word is lit. */
-			.over:has(nav a:hover) { mix-blend-mode: normal; }
+			nav a:hover span, nav a:focus-visible span { transform: translateY(-100%); }
+			nav a::after {
+				content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+				background: var(--hot); transform: scaleX(0); transform-origin: 0 50%;
+				transition: transform 0.4s var(--ease);
+			}
+			nav a:hover::after, nav a:focus-visible::after { transform: scaleX(1); }
+
 			.foot { align-items: flex-end; }
-			.foot span { font-size: clamp(0.62rem, 1.2vw, 0.74rem); letter-spacing: 0.16em; text-transform: uppercase; color: #fff; }
+			.foot span { font-family: var(--ui); font-size: clamp(0.62rem, 1.2vw, 0.74rem); letter-spacing: 0.16em; text-transform: uppercase; color: #fff; }
 			.role { display: inline-block; overflow: hidden; vertical-align: bottom; }
 			.role b {
 				display: inline-block; font-weight: inherit;
@@ -294,7 +336,8 @@ const CHANNELS = artDirection
 			.room button {
 				appearance: none; cursor: pointer; font: inherit; color: var(--ink);
 				background: transparent; border: 0; border-radius: 100px;
-				padding: 0.45em 0.85em; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase;
+				padding: 0.45em 0.85em; font-family: var(--ui);
+				font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
 				transition: background 0.3s var(--ease), color 0.3s var(--ease);
 			}
 			.room button[aria-pressed='true'] { background: var(--hot); color: #000; }
@@ -308,14 +351,14 @@ const CHANNELS = artDirection
 				.over .foot { display: none; }
 			}
 			@media (prefers-reduced-motion: reduce) {
-				.film__grain, .roll, .osd__rec s, .hint[data-show] { animation: none; }
+				.film__grain, .roll, .hint[data-show] { animation: none; }
 				html { scroll-behavior: auto; }
 			}
 		</style>
 	</head>
 	<body>
 		<div class="spill"></div>
-		<canvas class="ground ground--dither" data-dither></canvas>
+		<div class="ground ground--ink" data-ink></div>
 		<canvas class="ground ground--liquid" data-liquid></canvas>
 
 		<div class="stage">
@@ -333,10 +376,7 @@ const CHANNELS = artDirection
 				</div>
 				<div class="glass" aria-hidden="true"></div>
 				<div class="corners" aria-hidden="true"></div>
-				<div class="osd">
-					<span class="osd__rec"><s></s> on air</span>
-					<b data-osd-n>CH 01</b>
-				</div>
+				<div class="osd"><b data-osd-n>CH 01</b></div>
 			</div>
 		</div>
 
@@ -350,7 +390,7 @@ const CHANNELS = artDirection
 			<button type="button" data-bg="black" aria-pressed="true">Black</button>
 			<button type="button" data-bg="white" aria-pressed="false">White</button>
 			<button type="button" data-bg="pink" aria-pressed="false">Pink</button>
-			<button type="button" data-bg="dither" aria-pressed="false">Dither</button>
+			<button type="button" data-bg="ink" aria-pressed="false">Ink</button>
 			<button type="button" data-bg="liquid" aria-pressed="false">Liquid</button>
 		</div>
 
@@ -358,9 +398,9 @@ const CHANNELS = artDirection
 			<div class="row">
 				<a class="mark" href="#"><i>F</i><i data-slot>X</i><i>R</i><i data-slot>X</i><i>H</i></a>
 				<nav>
-					<a href="/work">Work</a>
-					<a href="/about">About</a>
-					<a href="/about#rates">Rates</a>
+					<a href="/work"><span data-w="Work">Work</span></a>
+					<a href="/about"><span data-w="About">About</span></a>
+					<a href="/about#rates"><span data-w="Rates">Rates</span></a>
 				</nav>
 			</div>
 			<div></div>
@@ -525,7 +565,7 @@ const CHANNELS = artDirection
 			}
 
 			// ---- grounds ----
-			const dith = document.querySelector('[data-dither]');
+			const inkEl = document.querySelector('[data-ink]');
 			const liq = document.querySelector('[data-liquid]');
 			let mode = 'black';
 			let mx = 0.5, my = 0.42;
@@ -536,7 +576,6 @@ const CHANNELS = artDirection
 				if (v === 'black') document.body.removeAttribute('data-bg');
 				else document.body.setAttribute('data-bg', v);
 				rooms.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bg === v)));
-				if (v === 'dither') drawDither();
 				if (v === 'liquid') sizeLiquid();
 			}
 			rooms.forEach((b) => b.addEventListener('click', () => setBg(b.dataset.bg)));
@@ -554,36 +593,24 @@ const CHANNELS = artDirection
 				drop(e.clientX, e.clientY, 520);
 			}, { passive: true });
 
-			// Ordered dithering: an 8x8 Bayer matrix thresholds a radial ramp
-			// that follows the cursor, so the gradient is rendered in hard
-			// black and white dots rather than smooth tone.
-			const BAYER = [
-				[0, 32, 8, 40, 2, 34, 10, 42], [48, 16, 56, 24, 50, 18, 58, 26],
-				[12, 44, 4, 36, 14, 46, 6, 38], [60, 28, 52, 20, 62, 30, 54, 22],
-				[3, 35, 11, 43, 1, 33, 9, 41], [51, 19, 59, 27, 49, 17, 57, 25],
-				[15, 47, 7, 39, 13, 45, 5, 37], [63, 31, 55, 23, 61, 29, 53, 21],
+			// Ink. Three plates ease toward the cursor at different rates,
+			// so they trail apart while it moves and register again when it
+			// stops. No canvas: these are gradients, and the work is three
+			// numbers a frame.
+			const plates = [
+				{ x: 50, y: 45, k: 0.14, px: '--ix', py: '--iy' },
+				{ x: 50, y: 45, k: 0.075, px: '--jx', py: '--jy' },
+				{ x: 50, y: 45, k: 0.04, px: '--kx', py: '--ky' },
 			];
-			const dc = dith.getContext('2d', { willReadFrequently: true });
-			function drawDither() {
-				const w = (dith.width = Math.ceil(innerWidth / 3));
-				const h = (dith.height = Math.ceil(innerHeight / 3));
-				const img = dc.createImageData(w, h);
-				const d = img.data;
-				const cx = mx * w, cy = my * h;
-				const far = Math.hypot(w, h);
-				for (let y = 0; y < h; y++) {
-					for (let x = 0; x < w; x++) {
-						const t = 1 - Math.min(1, Math.hypot(x - cx, y - cy) / (far * 0.55));
-						const v = t * t * 48;
-						const on = v > BAYER[y & 7][x & 7] ? 1 : 0;
-						const i = (y * w + x) * 4;
-						d[i] = on ? 150 : 0;
-						d[i + 1] = on ? 48 : 0;
-						d[i + 2] = on ? 133 : 0;
-						d[i + 3] = 255;
-					}
+			function stepInk() {
+				if (mode !== 'ink') return;
+				const tx = mx * 100, ty = my * 100;
+				for (const p of plates) {
+					p.x += (tx - p.x) * p.k;
+					p.y += (ty - p.y) * p.k;
+					inkEl.style.setProperty(p.px, p.x.toFixed(2));
+					inkEl.style.setProperty(p.py, p.y.toFixed(2));
 				}
-				dc.putImageData(img, 0, 0);
 			}
 
 			// Water: the standard two-buffer height field. Each cell becomes
@@ -641,11 +668,10 @@ const CHANNELS = artDirection
 				if (t - last < 33) return;
 				last = t;
 				stepLiquid();
-				if (mode === 'dither') drawDither();
+				stepInk();
 			})(0);
 
 			addEventListener('resize', () => {
-				if (mode === 'dither') drawDither();
 				if (mode === 'liquid') sizeLiquid();
 			});
 
