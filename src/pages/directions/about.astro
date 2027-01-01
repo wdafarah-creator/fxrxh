@@ -165,9 +165,16 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 				margin: 0.7rem 0 0; font-size: clamp(1.05rem, 2.2vw, 1.5rem);
 				line-height: 1.45; font-weight: 400; max-width: 34ch;
 			}
-			.sentence u { text-decoration: none; color: var(--hot); }
-			.sentence u.w { color: var(--blue); }
-			.sentence i { font-style: normal; opacity: 0.35; }
+			/* The sentence is written with innerHTML, so its u and i are made
+			   after the page is built. Astro scopes a style block by stamping
+			   a cid attribute on the elements in the template, and a node made
+			   at runtime never gets one — a plain `.sentence u` compiles to a
+			   selector those nodes cannot match, which is why the colour never
+			   landed. :global drops the stamp from the descendant while the
+			   .sentence in front keeps the rule from leaking. */
+			.sentence :global(u) { text-decoration: none; color: var(--hot); }
+			.sentence :global(u.w) { color: var(--blue); }
+			.sentence :global(i) { font-style: normal; opacity: 0.35; }
 
 			.fields { margin-top: clamp(1.6rem, 3.5vh, 2.4rem); display: grid; gap: 0.8rem; max-width: 42rem; }
 			.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
