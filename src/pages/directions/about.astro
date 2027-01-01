@@ -88,48 +88,18 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 			.disc span { font-size: 0.82rem; opacity: 0.7; }
 
 			/* ---- right: the words ---- */
+			/* One line, one colour, pressed. At this width the line only
+			   holds if the type is sized to it, so it is set to fit rather
+			   than wrapped — and the press is the squeeze, not a second
+			   colour doing the work. */
 			.lead {
-				margin: 0; padding-top: 0.4em;
+				margin: 0; padding-top: 0.34em;
 				font-family: var(--title); font-weight: 400;
-				font-size: clamp(2.5rem, 7vw, 5.6rem);
-				text-transform: uppercase; line-height: 0.96;
-				/* Casualte's light forms close up on each other at this size,
-				   so the track opens rather than tightens. */
-				letter-spacing: 0.015em;
-				transform: scaleY(1.2); transform-origin: 50% 100%;
-				/* Glass: a mirror ramp clipped to the letters, genuinely
-				   transparent where the light falls off, so the ground reads
-				   through the type instead of the type sitting on it. */
-				color: transparent;
-				background-image: linear-gradient(
-					168deg,
-					rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.3) 26%,
-					rgba(255, 255, 255, 0.9) 44%, rgba(255, 255, 255, 0.22) 62%,
-					rgba(255, 255, 255, 0.76) 80%, rgba(255, 255, 255, 0.32) 100%
-				);
-				-webkit-background-clip: text; background-clip: text;
-				/* A text-shadow would paint on the glyph and kill the
-				   transparency, so the lift comes from a blurred copy behind. */
-				filter: drop-shadow(0 2px 22px rgba(0, 0, 0, 0.75));
-			}
-			.lead em {
-				font-style: normal; color: transparent;
-				background-image: linear-gradient(
-					168deg,
-					rgba(255, 102, 229, 1) 0%, rgba(255, 102, 229, 0.36) 30%,
-					rgba(255, 168, 242, 0.96) 48%, rgba(255, 102, 229, 0.3) 70%,
-					rgba(255, 102, 229, 0.85) 100%
-				);
-				-webkit-background-clip: text; background-clip: text;
-			}
-			body[data-inv] .lead {
-				background-image: linear-gradient(
-					168deg,
-					rgba(10, 10, 10, 0.95) 0%, rgba(10, 10, 10, 0.26) 26%,
-					rgba(10, 10, 10, 0.88) 44%, rgba(10, 10, 10, 0.2) 62%,
-					rgba(10, 10, 10, 0.72) 80%, rgba(10, 10, 10, 0.3) 100%
-				);
-				filter: drop-shadow(0 2px 16px rgba(0, 0, 0, 0.18));
+				font-size: clamp(1.1rem, 3.2vw, 2.6rem);
+				text-transform: uppercase; line-height: 1;
+				letter-spacing: 0.015em; white-space: nowrap;
+				color: var(--ink);
+				transform: scaleY(1.34); transform-origin: 0 100%;
 			}
 
 			.said { margin: clamp(2.2rem, 5vh, 3.2rem) 0 0; max-width: 46ch; }
@@ -137,22 +107,32 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 			.said p:last-child { margin-bottom: 0; }
 
 			/* ---- the brief, as a sentence ---- */
-			.ask { margin-top: clamp(2.8rem, 7vh, 4.5rem); }
+			/* One box rather than a run of fields: the whole request reads as
+			   a single object on the page instead of a form stapled under
+			   the words. */
+			.box {
+				margin-top: clamp(2.4rem, 6vh, 3.8rem);
+				padding: clamp(1.5rem, 3.4vw, 2.6rem);
+				border-radius: clamp(1rem, 2vw, 1.6rem);
+				border: 1px solid color-mix(in srgb, var(--ink) 13%, transparent);
+				background: color-mix(in srgb, var(--ink) 4%, transparent);
+			}
+			.ask { margin: 0; }
 			.ask__h {
-				margin: 0 0 1.4rem; font-family: var(--title); font-weight: 400;
-				font-size: clamp(1.3rem, 3vw, 2rem); text-transform: uppercase;
+				margin: 0 0 1.3rem; font-family: var(--title); font-weight: 400;
+				font-size: clamp(1.05rem, 2.2vw, 1.5rem); text-transform: uppercase;
 				letter-spacing: 0.02em;
 			}
 			.tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 1rem; }
 			.pill {
 				appearance: none; cursor: pointer; font-family: var(--ui);
-				padding: 0.6em 1em; border-radius: 100px;
-				border: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
-				background: transparent; color: var(--ink);
+				padding: 0.62em 1.05em; border-radius: 100px; border: 1px solid transparent;
+				background: color-mix(in srgb, var(--ink) 7%, transparent);
+				color: color-mix(in srgb, var(--ink) 78%, transparent);
 				font-size: clamp(0.74rem, 1.4vw, 0.84rem); line-height: 1;
-				transition: background 0.34s var(--ease), color 0.34s var(--ease), border-color 0.34s var(--ease);
+				transition: background 0.34s var(--ease), color 0.34s var(--ease);
 			}
-			.pill:hover { border-color: var(--ink); }
+			.pill:hover { background: color-mix(in srgb, var(--ink) 14%, transparent); color: var(--ink); }
 			.pill[aria-selected='true'], .pill[aria-pressed='true'] {
 				background: var(--hot); border-color: var(--hot); color: #000;
 			}
@@ -161,8 +141,8 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 
 			.line { margin-top: clamp(1.8rem, 4vh, 2.6rem); }
 			.line__l {
-				font-family: var(--ui); font-size: 0.63rem; letter-spacing: 0.18em;
-				text-transform: uppercase; opacity: 0.45;
+				font-family: var(--ui); font-size: 0.78rem; letter-spacing: 0;
+				text-transform: none; opacity: 0.5;
 			}
 			/* The brief reads back as a sentence, not a receipt. */
 			.sentence {
@@ -172,7 +152,7 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 			.sentence u { text-decoration: none; color: var(--hot); }
 			.sentence i { font-style: normal; opacity: 0.35; }
 
-			.fields { margin-top: clamp(2rem, 4.5vh, 3rem); display: grid; gap: 0.8rem; max-width: 42rem; }
+			.fields { margin-top: clamp(1.6rem, 3.5vh, 2.4rem); display: grid; gap: 0.8rem; max-width: 42rem; }
 			.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
 			@media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
 			.fields input, .fields textarea {
@@ -244,7 +224,7 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 			</aside>
 
 			<main>
-				<h1 class="lead">Tell me what<br />you're <em>building</em>.</h1>
+				<h1 class="lead">Tell me what you're building.</h1>
 
 				<div class="said">
 					<p>
@@ -259,6 +239,7 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 					</p>
 				</div>
 
+				<div class="box">
 				<section class="ask">
 					<h2 class="ask__h">What are we making?</h2>
 					<div class="tabs" role="tablist">
@@ -273,21 +254,20 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 					))}
 
 					<div class="line">
-						<div class="line__l">Where it's at</div>
+						<div class="line__l">Where is it now?</div>
 						<div class="opts" data-one="stage">
 							{STAGE.map((x) => <button class="pill" type="button" data-pick={x} aria-pressed="false">{x}</button>)}
 						</div>
 					</div>
 
 					<div class="line">
-						<div class="line__l">When you need it</div>
+						<div class="line__l">When do you need it?</div>
 						<div class="opts" data-one="when">
 							{WHEN.map((x) => <button class="pill" type="button" data-pick={x} aria-pressed="false">{x}</button>)}
 						</div>
 					</div>
 
 					<div class="line">
-						<div class="line__l">So, in a sentence</div>
 						<p class="sentence" data-sentence><i>Pick a few things above and this writes itself.</i></p>
 					</div>
 				</section>
@@ -305,6 +285,7 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 					This opens your own mail app with the brief written out, so you can read it
 					before anything is sent.
 				</p>
+				</div>
 			</main>
 		</div>
 
@@ -321,6 +302,25 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 			document.querySelector('[data-invert]').addEventListener('click', () => {
 				document.body.toggleAttribute('data-inv');
 			});
+
+			// The headline is one line by instruction, so it is measured and
+			// sized to its column rather than trusted to a clamp: a nowrap
+			// line on a guessed size fits at the width you tested and spills
+			// at some other one. Measured at a known size, then scaled.
+			const lead = document.querySelector('.lead');
+			function fitLead() {
+				const col = lead.parentElement.getBoundingClientRect().width;
+				if (!col) return;
+				lead.style.fontSize = '100px';
+				const at100 = lead.scrollWidth;
+				if (!at100) return;
+				// A hair under the column, so the press never kisses the edge.
+				const px = (100 * col * 0.97) / at100;
+				lead.style.fontSize = Math.max(14, Math.min(px, 124)).toFixed(2) + 'px';
+			}
+			if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLead);
+			fitLead();
+			addEventListener('resize', fitLead);
 
 			// The button leans toward the pointer and carries its light with
 			// it: far enough to feel alive, not far enough to look loose.
