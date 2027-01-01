@@ -244,7 +244,6 @@ const CHANNELS = artDirection
 				font-size: clamp(0.66rem, 1.3vw, 0.78rem); letter-spacing: 0.12em; text-transform: uppercase;
 				transition: background 0.4s var(--ease), color 0.4s var(--ease), border-color 0.4s var(--ease);
 			}
-			/* Inverted on hover: the button fills and the type punches out. */
 			/* An invert, not a gradient: the pill simply swaps its ground
 			   for its ink. The wipe is a solid panel rising from the floor
 			   of the button, so the change has a direction without a haze. */
@@ -307,33 +306,82 @@ const CHANNELS = artDirection
 			.mark i b + b { position: absolute; left: 0; right: 0; opacity: 0; }
 			.mark i[data-on] b { opacity: 0; }
 			.mark i[data-on] b + b { opacity: 1; }
-			nav { display: flex; gap: clamp(0.8rem, 2.2vw, 1.8rem); }
-			/* No block and no roll. Two things happen, and both answer the
-			   cursor rather than merely noticing it.
-
-			   The label is magnetic: it leans toward the pointer while it is
-			   near and releases when it goes. And the rule underneath grows
-			   outward from the exact point the cursor crossed the word, then
-			   retracts to wherever it leaves — so the mark is drawn by the
-			   movement instead of being switched on by it. */
+			/* Four ways the two links can behave, switchable on the page.
+			   All of them are broadcast furniture rather than web buttons,
+			   because the thing they sit on is a television. */
+			nav { display: flex; align-items: center; gap: clamp(0.8rem, 2.2vw, 1.8rem); }
 			nav a {
-				position: relative; display: block;
-				color: #fff; text-decoration: none; font-family: var(--ui);
+				position: relative; display: flex; align-items: center; gap: 0.55em;
+				color: var(--ink); text-decoration: none; font-family: var(--ui);
 				font-size: clamp(0.68rem, 1.35vw, 0.82rem);
 				letter-spacing: 0.1em; text-transform: uppercase;
 				padding-bottom: 0.45em;
 			}
-			nav a span {
-				display: block;
-				transition: color 0.4s var(--ease), transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+			nav a span { display: block; transition: color 0.4s var(--ease), transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1); }
+			nav a em {
+				font-style: normal; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+				font-size: 0.78em; opacity: 0.4; display: none;
 			}
-			nav a:hover span, nav a:focus-visible span { color: var(--hot); }
-			nav a i {
-				position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
-				background: currentColor; color: var(--hot);
-				transform: scaleX(0); transform-origin: 50% 50%;
-				transition: transform 0.46s cubic-bezier(0.22, 0.61, 0.36, 1);
+			nav a i { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--hot); transform: scaleX(0); transform-origin: 50% 50%; transition: transform 0.46s cubic-bezier(0.22, 0.61, 0.36, 1); }
+
+			/* 1. STATION — the links are channels you could tune to, each
+			   with its number and a tally box that lights when you reach it. */
+			body[data-nav='station'] nav a em { display: inline; }
+			body[data-nav='station'] nav a::before {
+				content: ''; width: 0.42em; height: 0.42em; border: 1px solid currentColor;
+				opacity: 0.4; transition: background 0.34s var(--ease), opacity 0.34s var(--ease);
 			}
+			body[data-nav='station'] nav a:hover::before,
+			body[data-nav='station'] nav a:focus-visible::before { background: var(--hot); border-color: var(--hot); opacity: 1; }
+			body[data-nav='station'] nav a:hover span { color: var(--hot); }
+
+			/* 2. SPINE — set up the right edge like the label on the side of
+			   the cabinet, so the top of the screen is left to the picture. */
+			body[data-nav='spine'] nav {
+				position: fixed; top: 50%; right: clamp(0.6rem, 1.6vw, 1.4rem);
+				transform: translateY(-50%); flex-direction: column; gap: clamp(1.4rem, 4vh, 2.6rem);
+				z-index: 40;
+			}
+			body[data-nav='spine'] nav a { writing-mode: vertical-rl; padding: 0 0 0 0.45em; letter-spacing: 0.34em; }
+			body[data-nav='spine'] nav a i { left: auto; right: 0; top: 0; bottom: 0; width: 1px; height: auto; transform: scaleY(0); transform-origin: 50% 50%; transition: transform 0.46s cubic-bezier(0.22, 0.61, 0.36, 1); }
+			body[data-nav='spine'] nav a:hover i { transform: scaleY(1); }
+			body[data-nav='spine'] nav a:hover span { color: var(--hot); }
+
+			/* 3. BAR — a strip of broadcast furniture with a tally light, the
+			   two words divided by a hairline the way a station ident is. */
+			body[data-nav='bar'] nav {
+				gap: 0; border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+				border-radius: 2px; overflow: hidden;
+			}
+			body[data-nav='bar'] nav a { padding: 0.62em 1.1em; }
+			body[data-nav='bar'] nav a + a { border-left: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
+			body[data-nav='bar'] nav a::before {
+				content: ''; width: 0.34em; height: 0.34em; border-radius: 50%;
+				background: currentColor; opacity: 0.3; transition: opacity 0.3s var(--ease), background 0.3s var(--ease);
+			}
+			body[data-nav='bar'] nav a:hover::before { background: var(--hot); opacity: 1; }
+			body[data-nav='bar'] nav a i { display: none; }
+			body[data-nav='bar'] nav a::after {
+				content: ''; position: absolute; inset: 0; z-index: -1;
+				background: var(--ink); transform: translateY(101%);
+				transition: transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
+			}
+			body[data-nav='bar'] nav a { isolation: isolate; }
+			body[data-nav='bar'] nav a:hover { color: var(--bg); }
+			body[data-nav='bar'] nav a:hover::after { transform: translateY(0); }
+
+			/* 4. CUT — the word is knocked out of a block that wipes across
+			   it, which is the invert used as a movement rather than a state. */
+			body[data-nav='cut'] nav a { padding: 0.5em 0.75em; isolation: isolate; overflow: hidden; }
+			body[data-nav='cut'] nav a i { display: none; }
+			body[data-nav='cut'] nav a::after {
+				content: ''; position: absolute; inset: 0; z-index: -1;
+				background: var(--hot); transform: scaleX(0); transform-origin: 0 50%;
+				transition: transform 0.44s cubic-bezier(0.22, 0.61, 0.36, 1);
+			}
+			body[data-nav='cut'] nav a:hover::after,
+			body[data-nav='cut'] nav a:focus-visible::after { transform: scaleX(1); }
+			body[data-nav='cut'] nav a:hover span { color: #0a0a0a; }
 
 			.foot { align-items: flex-end; }
 			.foot span { font-family: var(--ui); font-size: clamp(0.62rem, 1.2vw, 0.74rem); letter-spacing: 0.16em; text-transform: uppercase; color: #fff; }
@@ -365,6 +413,7 @@ const CHANNELS = artDirection
 				opacity: 0.25; transition: opacity 0.4s var(--ease);
 			}
 			.room:hover { opacity: 1; }
+			.room--nav { top: clamp(6.4rem, 12vh, 8rem); }
 			.room button {
 				appearance: none; cursor: pointer; font: inherit; color: var(--ink);
 				background: transparent; border: 0; border-radius: 100px;
@@ -388,7 +437,7 @@ const CHANNELS = artDirection
 			}
 		</style>
 	</head>
-	<body>
+	<body data-nav="station">
 		<div class="spill"></div>
 		<div class="ground ground--ink" data-ink></div>
 		<canvas class="ground ground--liquid" data-liquid></canvas>
@@ -418,6 +467,13 @@ const CHANNELS = artDirection
 			<div class="hint" data-hint>Keep scrolling to change channels</div>
 		</div>
 
+		<div class="room room--nav">
+			<button type="button" data-nav="station" aria-pressed="true">Station</button>
+			<button type="button" data-nav="spine" aria-pressed="false">Spine</button>
+			<button type="button" data-nav="bar" aria-pressed="false">Bar</button>
+			<button type="button" data-nav="cut" aria-pressed="false">Cut</button>
+		</div>
+
 		<div class="room">
 			<button type="button" data-bg="black" aria-pressed="true">Black</button>
 			<button type="button" data-bg="white" aria-pressed="false">White</button>
@@ -430,8 +486,8 @@ const CHANNELS = artDirection
 			<div class="row">
 				<a class="mark" href="#"><i>F</i><i data-slot><b>X</b><b>A</b></i><i>R</i><i data-slot><b>X</b><b>A</b></i><i>H</i></a>
 				<nav>
-					<a href="/work" data-mag><span>Work</span><i aria-hidden="true"></i></a>
-					<a href="/about" data-mag><span>About</span><i aria-hidden="true"></i></a>
+					<a href="/work" data-mag><em>01</em><span>Work</span><i aria-hidden="true"></i></a>
+					<a href="/about" data-mag><em>02</em><span>About</span><i aria-hidden="true"></i></a>
 				</nav>
 			</div>
 			<div></div>
@@ -646,7 +702,8 @@ const CHANNELS = artDirection
 					const r = a.getBoundingClientRect();
 					const dx = e.clientX - (r.left + r.width / 2);
 					const dy = e.clientY - (r.top + r.height / 2);
-					label.style.transform = `translate(${(dx * 0.22).toFixed(2)}px, ${(dy * 0.26).toFixed(2)}px)`;
+					if (document.body.dataset.nav === 'station')
+						label.style.transform = `translate(${(dx * 0.22).toFixed(2)}px, ${(dy * 0.26).toFixed(2)}px)`;
 				});
 				a.addEventListener('pointerleave', (e) => {
 					rule.style.transformOrigin = at(e);
@@ -683,6 +740,16 @@ const CHANNELS = artDirection
 				if (v === 'liquid') sizeLiquid();
 			}
 			rooms.forEach((b) => b.addEventListener('click', () => setBg(b.dataset.bg)));
+
+			// The nav treatments, switchable so the four can be compared in
+			// place rather than described.
+			const navs = [...document.querySelectorAll('button[data-nav]')];
+			navs.forEach((b) =>
+				b.addEventListener('click', () => {
+					document.body.setAttribute('data-nav', b.dataset.nav);
+					navs.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+				}),
+			);
 
 			// One drop per frame at most. A pointer can fire far faster than
 			// the surface is stepped, and feeding every event in floods it.
