@@ -35,8 +35,9 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 				--ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
 				--title: 'ATP Casualte', 'Helvetica Neue', sans-serif;
 				--hot: #ff66e5;
-				--ink: #ffffff;
-				--bg: #000000;
+				--blue: #2340ff;
+				--ink: #0a0a0a;
+				--bg: #ffffff;
 				--ease: cubic-bezier(0.32, 0.08, 0.24, 1);
 			}
 			* { box-sizing: border-box; }
@@ -46,8 +47,8 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 				-webkit-font-smoothing: antialiased;
 				transition: background 0.5s var(--ease), color 0.5s var(--ease);
 			}
-			/* A real invert: ground and ink swap, the pink stays put. */
-			body[data-inv] { --ink: #0a0a0a; --bg: #f4f2ef; }
+			/* A real invert: ground and ink swap, the two accents stay put. */
+			body[data-inv] { --ink: #ffffff; --bg: #000000; }
 
 			.wrap {
 				display: grid; grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.24fr);
@@ -146,7 +147,10 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 			}
 			.pill:hover { background: color-mix(in srgb, var(--ink) 14%, transparent); color: var(--ink); }
 			.pill[aria-selected='true'], .pill[aria-pressed='true'] {
-				background: var(--hot); border-color: var(--hot); color: #000;
+				background: var(--hot); border-color: var(--hot); color: #0a0a0a;
+			}
+			[data-one] .pill[aria-pressed='true'] {
+				background: var(--blue); border-color: var(--blue); color: #ffffff;
 			}
 			.opts { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 			.opts[hidden] { display: none; }
@@ -162,6 +166,7 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 				line-height: 1.45; font-weight: 400; max-width: 34ch;
 			}
 			.sentence u { text-decoration: none; color: var(--hot); }
+			.sentence u.w { color: var(--blue); }
 			.sentence i { font-style: normal; opacity: 0.35; }
 
 			.fields { margin-top: clamp(1.6rem, 3.5vh, 2.4rem); display: grid; gap: 0.8rem; max-width: 42rem; }
@@ -374,8 +379,8 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 				}
 				const bits = [];
 				bits.push(svc.length ? `I'm after <u>${list(svc).toLowerCase()}</u>` : `I'm after <i>something</i>`);
-				if (st) bits.push(`It's <u>${st}</u>`);
-				if (wh) bits.push(`and I need it <u>${wh}</u>`);
+				if (st) bits.push(`It's <u class="w">${st}</u>`);
+				if (wh) bits.push(`and I need it <u class="w">${wh}</u>`);
 				// Two clauses join with a full stop, three read on.
 				sentence.innerHTML =
 					bits[0] + '. ' + (bits[1] ? bits[1] : '') + (bits[2] ? ' ' + bits[2] : '') + '.';
