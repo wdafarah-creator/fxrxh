@@ -1,6 +1,6 @@
 ---
 // About, built as a project request rather than a contact form: the same
-// idea as the rates panel — one group at a time, tap a line to add it —
+// idea as the old rates panel — one group at a time, tap a line to add it —
 // except what it builds is a brief, not an estimate. No prices anywhere.
 const GROUPS = [
 	{ id: 'brand', label: 'Brand', items: ['Identity & wordmark', 'Packaging', 'Type & lettering', 'Brand guidelines', 'Rebrand'] },
@@ -18,12 +18,13 @@ const WHEN = ['Yesterday', 'This month', 'Next few months', 'Only exploring'];
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="robots" content="noindex, nofollow" />
-		<title>About — Farah Awada</title>
+		<title>About — numbered steps</title>
 		<style>
 			@font-face {
-				font-family: 'Anton';
-				src: url('/fonts/Anton-Regular.ttf') format('truetype');
-				font-weight: 400;
+				font-family: 'ATP Casualte';
+				src: url('/fonts/ATPCasualte-Light.woff2') format('woff2'),
+					url('/fonts/ATPCasualte-Light.woff') format('woff');
+				font-weight: 300;
 				font-display: swap;
 			}
 			:root {
@@ -44,10 +45,10 @@ const WHEN = ['Yesterday', 'This month', 'Next few months', 'Only exploring'];
 			body[data-inv] { --ink: #000000; --bg: #ffffff; }
 
 			.pressed {
-				font-family: 'Anton', 'Helvetica Neue', sans-serif; font-weight: 400;
-				text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.88;
-				/* Anton is already compressed, so a small squeeze and a
-				   vertical stretch is all the pressing it needs. */
+				font-family: 'ATP Casualte', 'Helvetica Neue', sans-serif; font-weight: 400;
+				text-transform: uppercase; letter-spacing: 0.015em; line-height: 0.95;
+				/* Casualte is a light face, not a compressed one, so the squeeze
+				   does the work the weight used to. */
 				transform: scaleY(1.24); transform-origin: 50% 100%;
 			}
 
@@ -262,7 +263,7 @@ const WHEN = ['Yesterday', 'This month', 'Next few months', 'Only exploring'];
 					</div>
 					<div>
 						<dt>Index</dt>
-						<dd><a href="/work">Work</a> · <a href="/about#rates">Rates</a></dd>
+						<dd><a href="/work">Work</a></dd>
 					</div>
 				</dl>
 			</aside>
@@ -364,7 +365,7 @@ const WHEN = ['Yesterday', 'This month', 'Next few months', 'Only exploring'];
 				document.body.toggleAttribute('data-inv');
 			});
 
-			// One group of services on show at a time, the way the rates panel
+			// One group of services on show at a time, the way that panel
 			// does it, so the list never crowds the page.
 			const tabs = [...document.querySelectorAll('[data-tab]')];
 			tabs.forEach((t) => {
