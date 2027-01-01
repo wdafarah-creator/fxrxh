@@ -76,16 +76,28 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 			}
 			.film video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-			.info dl { margin: clamp(1.6rem, 4vh, 2.6rem) 0 0; display: grid; gap: 1.35rem; }
-			.info dt {
-				font-family: var(--ui); font-size: 0.63rem; letter-spacing: 0.18em;
-				text-transform: uppercase; opacity: 0.45; margin-bottom: 0.35rem;
+			/* Her own sentence rather than a record card. The labelled rows
+			   read as fields in a database, which is exactly what she did
+			   not want the page to look like. */
+			.bio {
+				margin: clamp(1.4rem, 3.4vh, 2.2rem) 0 0;
+				font-size: clamp(0.92rem, 1.6vw, 1.02rem); line-height: 1.55;
+				max-width: 30ch; opacity: 0.9;
 			}
-			.info dd { margin: 0; font-size: clamp(0.88rem, 1.6vw, 1rem); line-height: 1.45; }
-			.info a { color: var(--ink); text-decoration: none; border-bottom: 1px solid currentColor; }
-			.info a:hover { color: var(--hot); border-color: var(--hot); }
-			.disc { display: flex; flex-wrap: wrap; gap: 0.25rem 0.8rem; }
-			.disc span { font-size: 0.82rem; opacity: 0.7; }
+			/* One straight line, not a stack. */
+			.links {
+				display: flex; flex-wrap: wrap; align-items: baseline;
+				gap: 0 clamp(0.7rem, 1.6vw, 1.2rem);
+				margin: clamp(1rem, 2.4vh, 1.5rem) 0 0;
+				font-family: var(--ui); font-size: 0.82rem;
+			}
+			.links a {
+				color: var(--ink); text-decoration: none;
+				border-bottom: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+				padding-bottom: 0.15em;
+				transition: color 0.34s var(--ease), border-color 0.34s var(--ease);
+			}
+			.links a:hover { color: var(--hot); border-color: var(--hot); }
 
 			/* ---- right: the words ---- */
 			/* One line, one colour, pressed. At this width the line only
@@ -207,20 +219,17 @@ const WHEN = ['yesterday', 'this month', 'in a few months', "whenever — I'm lo
 					</video>
 				</figure>
 
-				<dl>
-					<div><dt>Who</dt><dd>Farah Awada — multidisciplinary designer.</dd></div>
-					<div><dt>Based in</dt><dd>Spain, UAE &amp; wherever work takes me.</dd></div>
-					<div>
-						<dt>Works across</dt>
-						<dd class="disc">
-							<span>Graphic design</span><span>Art direction</span><span>Photography</span>
-							<span>Videography</span><span>Illustration</span><span>CGI</span>
-						</dd>
-					</div>
-					<div><dt>Direct</dt><dd><a href="mailto:farah@fxrxh.com">farah@fxrxh.com</a></dd></div>
-					<div><dt>Elsewhere</dt><dd><a href="https://instagram.com/02fwa" rel="me">Instagram</a></dd></div>
-					<div><dt>Index</dt><dd><a href="/work">Work</a></dd></div>
-				</dl>
+				<p class="bio">
+					Farah Awada — multidisciplinary designer working across graphic design,
+					art direction, photography, videography, illustration and CGI. Based in
+					Spain, UAE &amp; wherever work takes me.
+				</p>
+
+				<p class="links">
+					<a href="mailto:farah@fxrxh.com">farah@fxrxh.com</a>
+					<a href="https://instagram.com/02fwa" rel="me">Instagram</a>
+					<a href="/work">Work</a>
+				</p>
 			</aside>
 
 			<main>
