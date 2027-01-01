@@ -230,6 +230,18 @@ const modes = [
 				}
 			</div>
 			<p class="rail__line"></p>
+			<div class="tune" hidden>
+				<label>
+					<span>Kern</span>
+					<input type="range" id="t-track" min="-0.16" max="0.01" step="0.005" value="-0.085" />
+					<b id="t-track-v">-0.085</b>
+				</label>
+				<label>
+					<span>Stretch</span>
+					<input type="range" id="t-stretch" min="1" max="1.9" step="0.02" value="1.3" />
+					<b id="t-stretch-v">1.30</b>
+				</label>
+			</div>
 		</nav>
 
 		<script
@@ -381,11 +393,16 @@ const modes = [
 				   for no-JS and the value the fitter starts from. */
 				font-size: 13vw;
 				line-height: 0.78;
-				letter-spacing: -0.055em;
+				letter-spacing: var(--track, -0.085em);
 				text-transform: uppercase;
 				white-space: nowrap;
-				padding: 0 0.04em;
-				transform: translateY(0.09em);
+				padding: 0 0.02em;
+				/* Pressed: the letters are pulled tight and the whole line is
+				   stretched up off its baseline, so it reads as type squeezed
+				   under a press rather than simply set large. Anchored at the
+				   foot so the stretch grows upward and the line stays put. */
+				transform: translateY(0.05em) scaleY(var(--stretch, 1.3));
+				transform-origin: 50% 100%;
 			}
 			/* Set a hair off the ground, so it is read by its edges only. */
 			.field__base {
@@ -658,6 +675,14 @@ const modes = [
 				border: 1px solid rgba(255, 255, 255, 0.14);
 				backdrop-filter: blur(14px);
 				max-width: calc(100vw - 1.4rem);
+				/* It sits over the middle of the wordmark, which is the part
+				   being judged, so it stands back until it is reached for. */
+				opacity: 0.22;
+				transition: opacity 0.28s var(--ease);
+			}
+			.rail:hover,
+			.rail:focus-within {
+				opacity: 1;
 			}
 			.rail__btns {
 				display: flex;
@@ -699,6 +724,36 @@ const modes = [
 				color: rgba(255, 255, 255, 0.6);
 				text-align: center;
 			}
+			.tune {
+				display: grid;
+				gap: 0.3rem;
+				width: 100%;
+				padding: 0.1rem 0.5rem 0.2rem;
+			}
+			.tune[hidden] {
+				display: none;
+			}
+			.tune label {
+				display: grid;
+				grid-template-columns: 3.6rem 1fr 3rem;
+				align-items: center;
+				gap: 0.5rem;
+				font-size: 0.64rem;
+				letter-spacing: 0.06em;
+				text-transform: uppercase;
+				color: rgba(255, 255, 255, 0.62);
+			}
+			.tune b {
+				font-weight: 500;
+				text-align: right;
+				font-variant-numeric: tabular-nums;
+				color: var(--acid);
+			}
+			.tune input {
+				width: 100%;
+				accent-color: var(--acid);
+			}
+
 			@media (max-width: 640px) {
 				.rail__line {
 					display: none;
@@ -738,10 +793,21 @@ const modes = [
 						dev.style.setProperty('--dr', r + 'px');
 					};
 
+					// A mask is resolved in the element's OWN box, before any
+					// transform on its parent. With the line stretched, screen
+					// pixels and mask pixels are no longer the same size, so
+					// divide the offset back down or the disc lags the cursor.
+					const local = (e) => {
+						const r = dev.getBoundingClientRect();
+						const sx = dev.offsetWidth ? r.width / dev.offsetWidth : 1;
+						const sy = dev.offsetHeight ? r.height / dev.offsetHeight : 1;
+						return [(e.clientX - r.left) / sx, (e.clientY - r.top) / sy];
+					};
+
 					field.addEventListener('pointermove', (e) => {
 						cancelAnimationFrame(idle);
-						const r = dev.getBoundingClientRect();
-						put(e.clientX - r.left, e.clientY - r.top, R);
+						const [x, y] = local(e);
+						put(x, y, R);
 					});
 					field.addEventListener('pointerleave', () => {
 						put(-999, -999, 0);
@@ -754,10 +820,9 @@ const modes = [
 						const t0 = performance.now();
 						const loop = (t) => {
 							const s = (t - t0) / 1000;
-							const r = dev.getBoundingClientRect();
 							put(
-								r.width * (0.5 + 0.34 * Math.sin(s * 0.33)),
-								r.height * (0.5 + 0.3 * Math.cos(s * 0.26)),
+								dev.offsetWidth * (0.5 + 0.34 * Math.sin(s * 0.33)),
+								dev.offsetHeight * (0.5 + 0.3 * Math.cos(s * 0.26)),
 								R * 0.8,
 							);
 							idle = requestAnimationFrame(loop);
@@ -804,8 +869,15 @@ const modes = [
 					const fit = () => {
 						const avail = slab.clientWidth || innerWidth;
 						if (!avail) return;
+						// scrollWidth on a width:100% block is clamped to the
+						// container, so it reports the box and not the letters.
+						// Shrink-wrap the line for the measurement, then put the
+						// full width back so the develop layer stays aligned.
+						const keep = name.style.width;
+						name.style.width = 'max-content';
 						name.style.fontSize = '100px';
 						const w = name.scrollWidth;
+						name.style.width = keep;
 						if (!w) return;
 						const px = (100 * (avail * 1.03)) / w;
 						name.style.fontSize = px.toFixed(2) + 'px';
@@ -814,6 +886,26 @@ const modes = [
 						if (!slab.hidden) fit();
 					});
 					if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+					// Live dials, so the press can be judged by eye instead of
+					// guessed at. Tracking changes the line's width, so the
+					// size has to be solved again after every nudge.
+					const tune = document.querySelector('.tune');
+					const dials = [
+						['t-track', '--track', 'em', (v) => Number(v).toFixed(3)],
+						['t-stretch', '--stretch', '', (v) => Number(v).toFixed(2)],
+					];
+					dials.forEach(([id, prop, unit, fmt]) => {
+						const input = document.getElementById(id);
+						const out = document.getElementById(id + '-v');
+						const apply = () => {
+							name.style.setProperty(prop, input.value + unit);
+							out.textContent = fmt(input.value);
+							fit();
+						};
+						input.addEventListener('input', apply);
+						apply();
+					});
 
 					enter.field = () => {
 						fit();
@@ -1099,6 +1191,7 @@ const modes = [
 					slabs.forEach((s, n) => (s.hidden = n !== at));
 					btns.forEach((b, n) => b.classList.toggle('is-on', n === at));
 					railLine.textContent = DATA.lines[ids[at]];
+					document.querySelector('.tune').hidden = ids[at] !== 'field';
 					history.replaceState(null, '', '#' + ids[at]);
 					// The layout has to exist before a canvas or a band is measured.
 					requestAnimationFrame(() => enter[ids[at]] && enter[ids[at]]());
