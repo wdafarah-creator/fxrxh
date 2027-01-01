@@ -8,6 +8,7 @@ const projects = [...graphicProjects].sort((a, b) => a.title.localeCompare(b.tit
 const soften = (scope) =>
 	scope.split(' \u00b7 ').map((w) => w.charAt(0) + w.slice(1).toLowerCase()).join(', ');
 const SKINS = [
+	{ id: 'holo', name: 'Holo', hex: 'transparent', deep: '#101014', on: '#0b0b0b' },
 	{ id: 'red', name: 'Red', hex: '#d92b1c', deep: '#a81f13', on: '#fdf4f2' },
 	{ id: 'pink', name: 'Pink', hex: '#e8398f', deep: '#b82a6d', on: '#fdf1f7' },
 ];
@@ -44,6 +45,9 @@ const SKINS = [
 				gap: 1rem; padding: 1.5rem 1.6rem; pointer-events: none;
 			}
 			.hdr a { pointer-events: auto; color: var(--on); text-decoration: none; }
+			.hdr, .crumb { color: var(--on); }
+			[data-skin-on='holo'] .hdr, [data-skin-on='holo'] .crumb { color: #0b0b0b; }
+			[data-skin-on='holo'] .rail { border-left-color: rgba(0, 0, 0, 0.25); }
 			.mark {
 				font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
 				font-size: 0.82rem; letter-spacing: 0.18em;
@@ -70,6 +74,63 @@ const SKINS = [
 			/* A hairline in the deeper tone, not black: the shelf should read
 			   as one surface with cuts in it. */
 			.sp + .sp { box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.18); }
+
+			/* Holographic foil. A chrome luminance ramp underneath, an
+			   iridescent hue blended over it with `color` so the metal keeps
+			   its own highlights and only takes the colour, and a steep
+			   brushed streak on top. Each spine is offset by its index, so
+			   the shelf reads as facets of one sheet rather than fifteen
+			   copies of the same gradient. */
+			.sp__holo {
+				position: absolute; inset: 0;
+				opacity: 0; transition: opacity var(--t) var(--ease);
+				background-image:
+					repeating-linear-gradient(
+						102deg,
+						rgba(255, 255, 255, 0) 0 3px,
+						rgba(255, 255, 255, 0.14) 3px 4px,
+						rgba(0, 0, 0, 0.13) 4px 7px
+					),
+					linear-gradient(
+						168deg,
+						#4a5058 0%, #c3cad0 7%, #ffffff 14%, #6b737b 23%,
+						#dfe4e8 31%, #565d65 40%, #ffffff 50%, #5f666e 59%,
+						#cdd3d8 67%, #ffffff 75%, #6e767e 85%, #4a5058 100%
+					);
+				background-size: 100% 100%, 260% 260%;
+				background-position:
+					0 0,
+					calc(var(--hx, 50) * 1% + var(--i) * 7%) calc(var(--hy, 50) * 1% + var(--i) * 3%);
+			}
+			/* The iridescence rides on top in `color`, so it tints the chrome
+			   instead of painting over it. */
+			.sp__holo::after {
+				content: ''; position: absolute; inset: 0;
+				mix-blend-mode: color;
+				opacity: 0.5;
+				background-image: linear-gradient(
+					152deg,
+					#ff2ed1 0%, #7a5cff 11%, #27e4ff 23%, #2bff9e 34%,
+					#e8ff33 45%, #ffb02e 56%, #ff2e8a 68%, #a32eff 80%,
+					#2ee8ff 91%, #ff2ed1 100%
+				);
+				background-size: 300% 300%;
+				background-position: calc(var(--hx, 50) * -1.4% + var(--i) * 9%) calc(var(--hy, 50) * 1.2% + var(--i) * 4%);
+			}
+			/* A single specular sweep, so there is one bright edge that tracks
+			   the cursor rather than an evenly lit rectangle. */
+			.sp__holo::before {
+				content: ''; position: absolute; inset: 0; z-index: 1;
+				mix-blend-mode: screen; opacity: 0.3;
+				background: linear-gradient(
+					170deg,
+					transparent calc(var(--hy, 50) * 1% - 16%),
+					rgba(255, 255, 255, 0.72) calc(var(--hy, 50) * 1%),
+					transparent calc(var(--hy, 50) * 1% + 16%)
+				);
+			}
+			[data-skin-on='holo'] .sp__holo { opacity: 1; }
+			[data-skin-on='holo'] .sp:hover .sp__holo { opacity: 0; }
 			.shelf:has(.sp:hover) .sp { flex-grow: 0.42; }
 			.shelf:has(.sp:hover) .sp:hover { flex-grow: 6.4; }
 
@@ -82,6 +143,7 @@ const SKINS = [
 				transition: opacity var(--t) var(--ease);
 			}
 			.sp__img--rest { opacity: 0.22; mix-blend-mode: luminosity; }
+			[data-skin-on='holo'] .sp__img--rest { opacity: 0; }
 			.sp__img--true { opacity: 0; }
 			.sp:hover .sp__img--rest { opacity: 0; }
 			.sp:hover .sp__img--true { opacity: 1; }
@@ -105,11 +167,22 @@ const SKINS = [
 				margin: 0; font-size: 0.82rem; font-weight: 500;
 				letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap;
 			}
+			/* The foil runs bright to dark along its length, so the spine
+			   titles carry their own contrast instead of relying on it. */
+			[data-skin-on='holo'] .sp__rest,
+			[data-skin-on='holo'] .crumb,
+			[data-skin-on='holo'] .hdr {
+				text-shadow: 0 0 10px rgba(255, 255, 255, 0.9), 0 0 3px rgba(255, 255, 255, 0.9);
+			}
 			.sp:hover .sp__rest { opacity: 0; }
 
 			.sp__open {
 				left: 1.7rem; right: 1.7rem; bottom: 1.6rem;
 				opacity: 0; pointer-events: none;
+				/* Over the artwork and its scrim, never over the spine colour,
+				   so this does not follow the skin's ink. */
+				color: #fff;
+				text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
 			}
 			.sp:hover .sp__open { opacity: 1; }
 			.sp__open h2 {
@@ -169,8 +242,9 @@ const SKINS = [
 
 		<main class="shelf">
 			{
-				projects.map((p) => (
-					<a class="sp" href={`/work/graphic-design/${p.slug}`}>
+				projects.map((p, i) => (
+					<a class="sp" href={`/work/graphic-design/${p.slug}`} style={`--i:${i}`}>
+						<span class="sp__holo" aria-hidden="true" />
 						<img class="sp__img sp__img--rest" src={`/img/work/${p.slug}/${p.cover}`} alt="" loading="lazy" decoding="async" />
 						<img class="sp__img sp__img--true" src={`/img/work/${p.slug}/${p.cover}`} alt="" loading="lazy" decoding="async" />
 						<span class="sp__scrim" aria-hidden="true" />
@@ -194,21 +268,55 @@ const SKINS = [
 					slots.forEach((s, i) => setTimeout(() => { s.textContent = on ? 'A' : 'X'; }, i * 150));
 				}, 3400);
 			}
+			// Foil only looks like foil if it answers the light. Tracking the
+			// cursor is the web's version of tilting the card: one variable on
+			// the shelf, inherited by every spine, each offset by its index.
+			const shelf = document.querySelector('.shelf');
+			let hx = 50, hy = 50, want = null, raf = 0;
+			function paint() {
+				raf = 0;
+				shelf.style.setProperty('--hx', hx.toFixed(1));
+				shelf.style.setProperty('--hy', hy.toFixed(1));
+			}
+			addEventListener('pointermove', (e) => {
+				want = [(e.clientX / innerWidth) * 100, (e.clientY / innerHeight) * 100];
+				hx = want[0];
+				hy = want[1];
+				if (!raf) raf = requestAnimationFrame(paint);
+			}, { passive: true });
+
+			// With no cursor it drifts on its own, so it never sits dead.
+			if (!still.matches) {
+				let t0 = performance.now();
+				(function drift(t) {
+					if (!want) {
+						const s = (t - t0) / 1000;
+						hx = 50 + Math.sin(s * 0.32) * 34;
+						hy = 50 + Math.cos(s * 0.24) * 28;
+						if (!raf) raf = requestAnimationFrame(paint);
+					}
+					requestAnimationFrame(drift);
+				})(t0);
+			}
+
 			const root = document.documentElement;
 			function skin(id) {
 				const b = document.querySelector(`[data-skin="${id}"]`);
 				root.style.setProperty('--brand', b.dataset.hex);
 				root.style.setProperty('--deep', b.dataset.deep);
 				root.style.setProperty('--on', b.dataset.on);
+				root.setAttribute('data-skin-on', id);
 				document.querySelectorAll('[data-skin]').forEach((x) => x.setAttribute('aria-current', String(x === b)));
 				history.replaceState(null, '', '#' + id);
 			}
 			document.querySelectorAll('[data-skin]').forEach((b) => b.addEventListener('click', () => skin(b.dataset.skin)));
 			addEventListener('keydown', (e) => {
-				if (e.key === '1') skin('red');
-				if (e.key === '2') skin('pink');
+				if (e.key === '1') skin('holo');
+				if (e.key === '2') skin('red');
+				if (e.key === '3') skin('pink');
 			});
-			skin(location.hash.replace('#', '') === 'pink' ? 'pink' : 'red');
+			const start = location.hash.replace('#', '');
+			skin(['holo', 'red', 'pink'].includes(start) ? start : 'holo');
 		</script>
 	</body>
 </html>
