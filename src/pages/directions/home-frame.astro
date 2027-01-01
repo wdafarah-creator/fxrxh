@@ -1,0 +1,145 @@
+---
+// The home page as it is now, only the picture no longer fills the screen.
+// Same file, same film treatment, sat in the middle with room around it.
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>FXRXH</title>
+		<style>
+			:root {
+				--hot: #ff66e5;
+				--ink: #ffffff;
+				--bg: #000000;
+				--ease: cubic-bezier(0.32, 0.08, 0.24, 1);
+			}
+			* { box-sizing: border-box; }
+			html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); }
+			body {
+				font-family: 'Forma DJR Micro', 'Forma DJR Text', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+				-webkit-font-smoothing: antialiased;
+			}
+
+			.stage { position: fixed; inset: 0; display: grid; place-items: center; }
+
+			/* The frame is the black left around it, not a border drawn on it.
+			   Sized off both axes so the gap stays even on any shape of
+			   window instead of collapsing on a short one. */
+			.screen {
+				position: relative;
+				width: min(62vw, 104vh);
+				aspect-ratio: 16 / 9;
+				overflow: hidden;
+				background: #000;
+				outline: 1px solid rgba(255, 255, 255, 0.16);
+				outline-offset: clamp(0.5rem, 1.4vw, 1.1rem);
+			}
+			.screen video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+			/* The film treatment from the live site, scoped to the picture
+			   rather than thrown across the whole window. */
+			.film { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+			.film__screen {
+				position: absolute; inset: 0;
+				background-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.55) 0.6px, transparent 0.7px);
+				background-size: 3px 3px;
+				mix-blend-mode: multiply;
+			}
+			.film__grain {
+				position: absolute; inset: -150%; width: 400%; height: 400%;
+				background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+				background-repeat: repeat; mix-blend-mode: overlay; opacity: 0.16;
+				animation: grain 0.9s steps(4) infinite;
+			}
+			@keyframes grain {
+				0% { transform: translate(0, 0); }
+				25% { transform: translate(-3%, 2%); }
+				50% { transform: translate(2%, -3%); }
+				75% { transform: translate(-2%, -2%); }
+				100% { transform: translate(0, 0); }
+			}
+
+			/* Everything over the top is difference-blended, so it inverts
+			   against whatever the frame happens to be playing and stays
+			   legible on both the black surround and the picture. */
+			.over {
+				position: fixed; inset: 0; z-index: 10;
+				display: grid; grid-template-rows: auto 1fr auto;
+				padding: clamp(1rem, 2.4vw, 1.9rem) clamp(1.1rem, 3vw, 2.4rem);
+				mix-blend-mode: difference; pointer-events: none;
+			}
+			.over a, .over button { pointer-events: auto; }
+			.row { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+			.mark {
+				font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+				font-size: clamp(0.82rem, 1.7vw, 1.05rem); letter-spacing: 0.18em;
+				color: #fff; text-decoration: none;
+			}
+			.mark i { font-style: normal; display: inline-block; min-width: 0.64em; text-align: center; }
+			nav { display: flex; gap: clamp(0.8rem, 2.2vw, 1.8rem); }
+			nav a {
+				color: #fff; text-decoration: none;
+				font-size: clamp(0.68rem, 1.35vw, 0.82rem);
+				letter-spacing: 0.14em; text-transform: uppercase;
+			}
+			nav a:hover { color: var(--hot); }
+			.foot { align-items: flex-end; }
+			.foot span {
+				font-size: clamp(0.62rem, 1.2vw, 0.74rem);
+				letter-spacing: 0.16em; text-transform: uppercase; color: #fff;
+			}
+			.foot a { color: #fff; text-decoration: none; }
+			.foot a:hover { color: var(--hot); }
+
+			@media (max-width: 720px) {
+				.screen { width: min(88vw, 64vh); aspect-ratio: 4 / 5; }
+			}
+			@media (prefers-reduced-motion: reduce) { .film__grain { animation: none; } }
+		</style>
+	</head>
+	<body>
+		<div class="stage">
+			<div class="screen">
+				<video autoplay muted loop playsinline disablepictureinpicture preload="metadata" poster="/video/home-poster.jpg">
+					<source src="/video/home.webm" type="video/webm" />
+					<source src="/video/home.mp4" type="video/mp4" />
+				</video>
+				<div class="film" aria-hidden="true">
+					<div class="film__grain"></div>
+					<div class="film__screen"></div>
+				</div>
+			</div>
+		</div>
+
+		<div class="over">
+			<div class="row">
+				<a class="mark" href="#"><i>F</i><i data-slot>X</i><i>R</i><i data-slot>X</i><i>H</i></a>
+				<nav>
+					<a href="/work">Work</a>
+					<a href="/about">About</a>
+					<a href="/about#rates">Rates</a>
+				</nav>
+			</div>
+			<div></div>
+			<div class="row foot">
+				<span>Multidisciplinary designer</span>
+				<span>Based in Spain, UAE &amp; wherever work takes me</span>
+			</div>
+		</div>
+
+		<script>
+			const still = matchMedia('(prefers-reduced-motion: reduce)');
+			const slots = [...document.querySelectorAll('[data-slot]')];
+			if (!still.matches) {
+				let on = false;
+				setInterval(() => {
+					on = !on;
+					slots.forEach((s, i) => setTimeout(() => { s.textContent = on ? 'A' : 'X'; }, i * 150));
+				}, 3400);
+			}
+		</script>
+	</body>
+</html>
