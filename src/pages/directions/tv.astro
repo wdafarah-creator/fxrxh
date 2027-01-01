@@ -1,0 +1,283 @@
+---
+// The home page as a CRT set. Hero first, then the tube comes on and the
+// reel plays inside it; scrolling changes channel.
+// Captions only. The picture is the site's own home reel throughout.
+const BEATS = [
+	'Graphic design — identity, packaging, editorial and type.',
+	'Art direction — events, campaigns, and the people in them.',
+	'Photography and videography, shot on a Sony A7 III.',
+	'CGI and AI-generated content, directed and edited.',
+	'Based in Spain & wherever the work takes me.',
+];---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>FXRXH — broadcast</title>
+		<style>
+			:root {
+				--room: #0a0908;
+				--phos: #ffd98a;
+				--ink: #f2ece0;
+				--ease: cubic-bezier(0.32, 0.08, 0.24, 1);
+			}
+			* { box-sizing: border-box; }
+			html { scroll-behavior: smooth; }
+			body {
+				margin: 0; background: var(--room); color: var(--ink);
+				font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+				-webkit-font-smoothing: antialiased;
+			}
+			/* The warm spill a real set throws on the room around it. */
+			.spill {
+				position: fixed; inset: 0; z-index: 0; pointer-events: none;
+				background: radial-gradient(58% 48% at 50% 46%, rgba(255, 196, 96, 0.17), transparent 72%);
+				opacity: 0; transition: opacity 1s var(--ease);
+			}
+			body[data-on] .spill { opacity: 1; }
+
+			.bar {
+				position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+				display: flex; align-items: center; justify-content: space-between;
+				padding: 1.3rem clamp(1.1rem, 4vw, 3rem); pointer-events: none;
+			}
+			.bar a { pointer-events: auto; color: var(--ink); text-decoration: none; }
+			.wm { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 0.88rem; letter-spacing: 0.16em; }
+			.wm i { font-style: normal; display: inline-block; min-width: 0.64em; text-align: center; }
+			.bar nav { display: flex; gap: clamp(0.8rem, 2.2vw, 1.8rem); }
+			.bar nav a { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.6; }
+			.bar nav a:hover { opacity: 1; color: var(--phos); }
+
+			/* ---- the set ---- */
+			.set {
+				position: fixed; inset: 0; z-index: 10;
+				display: grid; place-items: center; pointer-events: none;
+				opacity: 0; transform: scale(0.94);
+				transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+			}
+			body[data-on] .set { opacity: 1; transform: none; }
+			body[data-on] .hero small { opacity: 0; }
+			.tube {
+				position: relative; width: min(74vw, 116vh); aspect-ratio: 4 / 3;
+				/* A tube is bowed, so the corners are far rounder than the
+				   edges. Two radii rather than one is what sells it. */
+				border-radius: 11% / 8.5%;
+				overflow: hidden; background: #050505;
+				box-shadow:
+					0 0 0 clamp(0.5rem, 1.1vw, 1rem) #131110,
+					0 0 0 clamp(0.6rem, 1.3vw, 1.2rem) #232020,
+					0 3rem 7rem rgba(0, 0, 0, 0.8),
+					0 0 9rem rgba(255, 190, 90, 0.16);
+			}
+			.tube video {
+				position: absolute; inset: -2%; width: 104%; height: 104%;
+				object-fit: cover;
+				filter: saturate(1.2) contrast(1.06) brightness(1.18);
+			}
+			/* Phosphor lines. Kept at 3px so they survive a normal screen. */
+			.scan {
+				position: absolute; inset: 0; z-index: 4; pointer-events: none;
+				background: repeating-linear-gradient(
+					to bottom,
+					rgba(0, 0, 0, 0.13) 0 1px,
+					transparent 1px 3px
+				);
+				mix-blend-mode: multiply;
+			}
+			/* The bright band that rolls slowly down every tube. */
+			.roll {
+				position: absolute; left: 0; right: 0; height: 22%; z-index: 5;
+				pointer-events: none; mix-blend-mode: overlay;
+				background: linear-gradient(transparent, rgba(255, 255, 255, 0.11) 48%, transparent);
+				animation: roll 7.5s linear infinite;
+			}
+			@keyframes roll { from { top: -25%; } to { top: 102%; } }
+			.snow {
+				position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%;
+				pointer-events: none; mix-blend-mode: screen;
+				opacity: 0.035; image-rendering: pixelated;
+				transition: opacity 0.16s linear;
+			}
+			.tube[data-burst] .snow { opacity: 0.85; }
+			.tube[data-burst] video { opacity: 0.25; }
+			/* Glass: a vignette and one specular sweep across the top left. */
+			.glass {
+				position: absolute; inset: 0; z-index: 7; pointer-events: none;
+				background:
+					radial-gradient(130% 100% at 26% 16%, rgba(255, 255, 255, 0.12), transparent 42%),
+					radial-gradient(112% 96% at 50% 50%, transparent 54%, rgba(0, 0, 0, 0.55) 100%);
+			}
+			/* A hint of the shadow mask's colour fringing at the edges. */
+			.fringe {
+				position: absolute; inset: 0; z-index: 8; pointer-events: none;
+				mix-blend-mode: screen; opacity: 0.22;
+				background:
+					linear-gradient(90deg, rgba(255, 60, 60, 0.32), transparent 5%),
+					linear-gradient(270deg, rgba(60, 170, 255, 0.32), transparent 5%);
+			}
+			.osd {
+				position: absolute; z-index: 9; left: 5%; top: 7%;
+				font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+				color: var(--phos); font-size: clamp(0.72rem, 1.5vw, 1.05rem);
+				letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.6;
+				text-shadow: 0 0 10px rgba(255, 200, 110, 0.75), 1px 0 0 rgba(255, 40, 40, 0.45), -1px 0 0 rgba(40, 160, 255, 0.45);
+			}
+			.osd b { display: block; font-weight: 400; font-size: 1.7em; letter-spacing: 0.06em; }
+			.osd i { font-style: normal; display: inline-block; min-width: 0.62em; text-align: center; }
+			.osd__rec { display: inline-flex; align-items: center; gap: 0.5em; }
+			.osd__rec s { width: 0.52em; height: 0.52em; border-radius: 50%; background: #ff3b2f; animation: blink 1.4s steps(1) infinite; }
+			@keyframes blink { 50% { opacity: 0; } }
+
+			/* ---- scroll drivers ---- */
+			.hero {
+				position: relative; z-index: 20; min-height: 100svh;
+				display: grid; place-items: center; text-align: center; padding: 1.5rem;
+			}
+			.hero p { margin: 0; font-size: clamp(0.76rem, 1.5vw, 0.95rem); letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.5; }
+			.hero small { position: absolute; bottom: 2.4rem; transition: opacity 0.5s var(--ease); font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.4; animation: bob 2.6s var(--ease) infinite; }
+			@keyframes bob { 50% { transform: translateY(0.35rem); } }
+
+			.ch {
+				position: relative; z-index: 20; min-height: 100svh;
+				display: grid; align-content: end; justify-items: center;
+				padding: 0 1.5rem clamp(3rem, 9vh, 6rem);
+				pointer-events: none;
+			}
+			.ch p {
+				margin: 0; max-width: 34ch; text-align: center;
+				font-size: clamp(1rem, 2vw, 1.4rem); font-weight: 500; letter-spacing: -0.015em;
+				opacity: 0; transform: translateY(0.6rem);
+				transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+				text-shadow: 0 2px 20px rgba(0, 0, 0, 0.9);
+			}
+			.ch[data-live] p { opacity: 1; transform: none; }
+
+			.end { position: relative; z-index: 20; min-height: 62svh; display: grid; place-items: center; }
+			.end a { color: var(--phos); font-size: clamp(1.4rem, 4vw, 3rem); font-weight: 600; letter-spacing: -0.03em; text-decoration: none; }
+			.end a:hover { text-decoration: underline; }
+
+			@media (prefers-reduced-motion: reduce) {
+				.roll, .osd__rec s, .hero small { animation: none; }
+				* { transition-duration: 0.01ms !important; }
+			}
+		</style>
+	</head>
+	<body>
+		<div class="spill"></div>
+
+		<header class="bar">
+			<a class="wm" href="#"><i>F</i><i data-slot>X</i><i>R</i><i data-slot>X</i><i>H</i></a>
+			<nav><a href="#">Work</a><a href="#">About</a><a href="#">Rates</a></nav>
+		</header>
+
+		<div class="set">
+			<div class="tube" data-tube>
+				<video muted loop playsinline preload="none" data-video>
+					<source src="/video/home.webm" type="video/webm" />
+					<source src="/video/home.mp4" type="video/mp4" />
+				</video>
+				<canvas class="snow" data-snow width="190" height="143"></canvas>
+				<div class="scan"></div>
+				<div class="roll"></div>
+				<div class="glass"></div>
+				<div class="fringe"></div>
+				<div class="osd">
+					<span class="osd__rec"><s></s> on air</span>
+					<b><i>F</i><i data-slot>X</i><i>R</i><i data-slot>X</i><i>H</i></b>
+					<span data-tc>00:00:00:00</span>
+				</div>
+			</div>
+		</div>
+
+		<section class="hero">
+			<p>Multidisciplinary designer</p>
+			<small>Scroll to turn it on</small>
+		</section>
+
+		{BEATS.map((b, i) => <section class="ch" data-ch={i}><p>{b}</p></section>)}
+
+		<section class="end"><a href="#">See the work →</a></section>
+
+		<script>
+			const still = matchMedia('(prefers-reduced-motion: reduce)');
+			const body = document.body;
+			const tube = document.querySelector('[data-tube]');
+			const vid = document.querySelector('[data-video]');
+			const snow = document.querySelector('[data-snow]');
+			const tc = document.querySelector('[data-tc]');
+			const chs = [...document.querySelectorAll('.ch')];
+
+			const slots = [...document.querySelectorAll('[data-slot]')];
+			if (!still.matches) {
+				let flip = false;
+				setInterval(() => {
+					flip = !flip;
+					slots.forEach((s, i) => setTimeout(() => { s.textContent = flip ? 'A' : 'X'; }, i * 150));
+				}, 3400);
+			}
+
+			// Static. Drawn small and scaled up with pixelated rendering, at
+			// about twelve frames a second: any faster is wasted, and a full
+			// resolution noise field every frame is not affordable.
+			const sc = snow.getContext('2d');
+			const W = snow.width, H = snow.height;
+			function drawSnow() {
+				const img = sc.createImageData(W, H);
+				const d = img.data;
+				for (let i = 0; i < d.length; i += 4) {
+					const v = (Math.random() * 255) | 0;
+					d[i] = d[i + 1] = d[i + 2] = v;
+					d[i + 3] = 255;
+				}
+				sc.putImageData(img, 0, 0);
+			}
+			drawSnow();
+			if (!still.matches) setInterval(drawSnow, 80);
+
+			// A running timecode, because the thing in the tube is footage.
+			const pad = (n, w = 2) => String(n).padStart(w, '0');
+			setInterval(() => {
+				const t = vid.currentTime || 0;
+				tc.textContent = `${pad((t / 3600) | 0)}:${pad(((t / 60) | 0) % 60)}:${pad((t | 0) % 60)}:${pad(((t % 1) * 25) | 0)}`;
+			}, 80);
+
+			let on = false;
+			function turnOn() {
+				if (on) return;
+				on = true;
+				document.body.setAttribute('data-on', '');
+				// It comes on the way a set does: a burst of snow first.
+				tube.setAttribute('data-burst', '');
+				const p = vid.play();
+				if (p) p.catch(() => {});
+				setTimeout(() => tube.removeAttribute('data-burst'), still.matches ? 0 : 420);
+			}
+
+			// Whichever beat owns the middle of the screen is the live one.
+			const io = new IntersectionObserver(
+				(es) => {
+					es.forEach((e) => {
+						if (!e.isIntersecting) return;
+						chs.forEach((c) => c.toggleAttribute('data-live', c === e.target));
+						turnOn();
+					});
+				},
+				{ rootMargin: '-45% 0px -45% 0px' },
+			);
+			chs.forEach((c) => io.observe(c));
+
+			// Back at the top the set is off again.
+			addEventListener('scroll', () => {
+				if (scrollY < innerHeight * 0.45 && on) {
+					on = false;
+					document.body.removeAttribute('data-on');
+					vid.pause();
+				}
+			}, { passive: true });
+
+			window.__TV = { chs, tube, vid, turnOn };
+		</script>
+	</body>
+</html>
