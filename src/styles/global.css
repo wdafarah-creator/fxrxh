@@ -1707,8 +1707,6 @@ body.about-page .bar-scrim {
 	margin: clamp(0.4rem, 1.4vh, 1rem) 0 clamp(0.4rem, 1.4vh, 1rem) clamp(0rem, 4vw, 4rem);
 }
 
-.about > .rates { grid-column: 1 / -1; }
-
 /* Wide screens: words on the left, the round film filling the empty right
    side, centred against the text and a size up from the inset it was. */
 @media (min-width: 821px) {
