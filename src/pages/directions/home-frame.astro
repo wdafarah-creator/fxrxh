@@ -56,15 +56,51 @@ const CHANNELS = artDirection
 			}
 			body[data-tv] .spill { opacity: 1; }
 
+			/* Grounds. The room the frame sits in. */
+			body[data-bg='white'] { --bg: #f4f2ef; --ink: #0a0a0a; }
+			body[data-bg='pink'] { --bg: #ffe9fa; --ink: #12070f; }
+			body[data-bg='dither'] { --bg: #000000; --ink: #ffffff; }
+			body[data-bg='liquid'] { --bg: #07060a; --ink: #ffffff; }
+			body[data-bg='white'] .spill,
+			body[data-bg='pink'] .spill { display: none; }
+
+			/* Both painted grounds sit behind everything and follow the
+			   cursor; each is drawn on its own canvas at a fraction of the
+			   window and scaled up, which is what makes them affordable. */
+			.ground {
+				position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%;
+				pointer-events: none; opacity: 0; transition: opacity 0.6s var(--ease);
+			}
+			body[data-bg='dither'] .ground--dither,
+			body[data-bg='liquid'] .ground--liquid { opacity: 1; }
+			.ground--dither {
+				image-rendering: pixelated;
+				/* The bar and the plate live at the edges, so the texture is
+				   faded out of those bands rather than fought with a scrim. */
+				-webkit-mask-image: linear-gradient(transparent 0, #000 13%, #000 85%, transparent 100%);
+				mask-image: linear-gradient(transparent 0, #000 13%, #000 85%, transparent 100%);
+			}
+			.ground--liquid { mix-blend-mode: screen; filter: blur(0.6px); opacity: 0; }
+			body[data-bg='liquid'] .ground--liquid { opacity: 0.6; }
+
 			/* ---- the frame, fixed in the middle for the whole page ---- */
-			.stage { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none; }
+			.stage {
+				position: fixed; inset: 0; z-index: 5; display: grid; place-items: center;
+				pointer-events: none; transition: padding-bottom 0.7s var(--ease);
+			}
+			body[data-tv] .stage { padding-bottom: clamp(6rem, 15vh, 10rem); }
+			/* The frame takes its shape from whatever is playing, so a
+			   portrait clip is shown whole at its own size instead of being
+			   cropped into a landscape hole and blown up to fill it. Height
+			   leads and width follows, which keeps it inside the window on
+			   any shape of screen. */
 			.screen {
 				position: relative;
-				width: min(62vw, 104vh); aspect-ratio: 16 / 9;
+				height: min(68vh, 86vw / (var(--arw, 16) / var(--arh, 9)));
+				width: auto; aspect-ratio: var(--arw, 16) / var(--arh, 9);
+				max-width: 92vw;
 				overflow: hidden; background: #000;
-				outline: 1px solid rgba(255, 255, 255, 0.16);
-				outline-offset: clamp(0.5rem, 1.4vw, 1.1rem);
-				transition: border-radius 0.7s var(--ease), box-shadow 0.7s var(--ease), outline-color 0.7s var(--ease);
+				transition: border-radius 0.7s var(--ease), box-shadow 0.7s var(--ease);
 			}
 			/* In television mode the same box bows into a tube. Two radii, not
 			   one: a real tube's corners are far rounder than its edges. */
@@ -76,20 +112,23 @@ const CHANNELS = artDirection
 					0 2.5rem 6rem rgba(0, 0, 0, 0.8),
 					0 0 7rem rgba(255, 102, 229, 0.18);
 			}
-			.screen video { width: 100%; height: 100%; object-fit: cover; display: block; }
+			.screen video {
+				width: 100%; height: 100%; object-fit: cover; display: block;
+				filter: saturate(1.06) contrast(1.03);
+			}
 
 			/* The film treatment from the live site, scoped to the picture
 			   instead of thrown across the whole window. */
 			.film { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 			.film__screen {
 				position: absolute; inset: 0;
-				background-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.55) 0.6px, transparent 0.7px);
-				background-size: 3px 3px; mix-blend-mode: multiply;
+				background-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.5) 0.6px, transparent 0.7px);
+				background-size: 3px 3px; mix-blend-mode: multiply; opacity: 0.4;
 			}
 			.film__grain {
 				position: absolute; inset: -150%; width: 400%; height: 400%;
 				background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-				background-repeat: repeat; mix-blend-mode: overlay; opacity: 0.16;
+				background-repeat: repeat; mix-blend-mode: overlay; opacity: 0.085;
 				animation: grain 0.9s steps(4) infinite;
 			}
 			@keyframes grain {
@@ -103,7 +142,7 @@ const CHANNELS = artDirection
 			body[data-tv] .scan, body[data-tv] .roll, body[data-tv] .glass { opacity: 1; }
 			.scan {
 				position: absolute; inset: 0; z-index: 4; pointer-events: none;
-				background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.13) 0 1px, transparent 1px 3px);
+				background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px);
 				mix-blend-mode: multiply;
 			}
 			.roll {
@@ -115,21 +154,27 @@ const CHANNELS = artDirection
 			@keyframes roll { from { top: -25%; } to { top: 102%; } }
 			.glass {
 				position: absolute; inset: 0; z-index: 7; pointer-events: none;
+				background: radial-gradient(130% 100% at 26% 16%, rgba(255, 255, 255, 0.09), transparent 42%);
+			}
+			/* What defines the frame's edge, in place of the outline: the
+			   corners fall away into the room rather than stopping at a line. */
+			.corners {
+				position: absolute; inset: 0; z-index: 8; pointer-events: none;
 				background:
-					radial-gradient(130% 100% at 26% 16%, rgba(255, 255, 255, 0.1), transparent 42%),
-					radial-gradient(112% 96% at 50% 50%, transparent 56%, rgba(0, 0, 0, 0.5) 100%);
+					radial-gradient(86% 76% at 50% 50%, transparent 54%, rgba(0, 0, 0, 0.92) 100%),
+					radial-gradient(130% 116% at 50% 50%, transparent 62%, rgba(0, 0, 0, 0.6) 100%);
 			}
 			.snow {
 				position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%;
 				pointer-events: none; mix-blend-mode: screen; opacity: 0;
 				image-rendering: pixelated; transition: opacity 0.16s linear;
 			}
-			body[data-tv] .snow { opacity: 0.035; }
+			body[data-tv] .snow { opacity: 0.022; }
 			.screen[data-burst] .snow { opacity: 0.85; }
 			.screen[data-burst] video { opacity: 0.25; }
 
 			.osd {
-				position: absolute; z-index: 9; left: 5%; top: 7%;
+				position: absolute; z-index: 9; left: 7.5%; top: 10%;
 				font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
 				color: var(--hot); font-size: clamp(0.66rem, 1.3vw, 0.9rem);
 				letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.7;
@@ -188,6 +233,14 @@ const CHANNELS = artDirection
 				padding: clamp(1rem, 2.4vw, 1.9rem) clamp(1.1rem, 3vw, 2.4rem);
 				mix-blend-mode: difference; pointer-events: none;
 			}
+			/* Difference keeps white type legible over the footage, but on a
+			   light ground it would invert the whole bar, so there it goes
+			   back to ordinary ink. */
+			body[data-bg='white'] .over,
+			body[data-bg='pink'] .over { mix-blend-mode: normal; }
+			body[data-bg='white'] .mark, body[data-bg='pink'] .mark,
+			body[data-bg='white'] nav a, body[data-bg='pink'] nav a,
+			body[data-bg='white'] .foot span, body[data-bg='pink'] .foot span { color: var(--ink); }
 			.over a { pointer-events: auto; }
 			.row { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
 			.mark {
@@ -198,21 +251,60 @@ const CHANNELS = artDirection
 			.mark i { font-style: normal; display: inline-block; min-width: 0.64em; text-align: center; }
 			nav { display: flex; gap: clamp(0.8rem, 2.2vw, 1.8rem); }
 			nav a {
-				color: #fff; text-decoration: none;
+				position: relative; color: #fff; text-decoration: none;
 				font-size: clamp(0.68rem, 1.35vw, 0.82rem);
 				letter-spacing: 0.14em; text-transform: uppercase;
+				padding: 0.34em 0.5em; isolation: isolate;
 			}
+			/* A marker stroke, drawn the way one actually lands: it wipes in
+			   from the left, sits slightly low and slightly askew, and the
+			   word rides on top of it. */
+			nav a::before {
+				content: ''; position: absolute; z-index: -1;
+				left: 0; right: 0; top: 0.12em; bottom: 0.02em;
+				background: var(--hot); transform-origin: 0 50%;
+				transform: scaleX(0) skewX(-9deg);
+				transition: transform 0.42s var(--ease);
+			}
+			nav a:hover::before, nav a:focus-visible::before { transform: scaleX(1) skewX(-9deg); }
+			nav a:hover, nav a:focus-visible { color: #000; }
+			/* Under difference a pink block would come back inverted, so the
+			   bar drops out of that blend while a word is lit. */
+			.over:has(nav a:hover) { mix-blend-mode: normal; }
 			.foot { align-items: flex-end; }
 			.foot span { font-size: clamp(0.62rem, 1.2vw, 0.74rem); letter-spacing: 0.16em; text-transform: uppercase; color: #fff; }
+			.role { display: inline-block; overflow: hidden; vertical-align: bottom; }
+			.role b {
+				display: inline-block; font-weight: inherit;
+				transition: transform 0.42s var(--ease), opacity 0.42s var(--ease);
+			}
+			.role b[data-out] { transform: translateY(-0.9em); opacity: 0; }
 			/* The footing would sit on top of the plate once the set is on. */
 			body[data-tv] .foot { opacity: 0; transition: opacity 0.5s var(--ease); }
+
+			.room {
+				position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
+				top: clamp(3.4rem, 7vh, 4.6rem);
+				display: flex; gap: 0.3rem; padding: 0.3rem;
+				border-radius: 100px; background: color-mix(in srgb, var(--bg) 72%, transparent);
+				backdrop-filter: blur(8px);
+				opacity: 0.25; transition: opacity 0.4s var(--ease);
+			}
+			.room:hover { opacity: 1; }
+			.room button {
+				appearance: none; cursor: pointer; font: inherit; color: var(--ink);
+				background: transparent; border: 0; border-radius: 100px;
+				padding: 0.45em 0.85em; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase;
+				transition: background 0.3s var(--ease), color 0.3s var(--ease);
+			}
+			.room button[aria-pressed='true'] { background: var(--hot); color: #000; }
 
 			/* ---- scroll drivers ---- */
 			.pane { position: relative; z-index: 1; height: 100svh; }
 			.pane--ch { height: 86svh; }
 
 			@media (max-width: 720px) {
-				.screen { width: min(90vw, 62vh); aspect-ratio: 4 / 5; }
+				.screen { height: min(58vh, 94vw / (var(--arw, 16) / var(--arh, 9))); max-width: 94vw; }
 				.over .foot { display: none; }
 			}
 			@media (prefers-reduced-motion: reduce) {
@@ -223,6 +315,8 @@ const CHANNELS = artDirection
 	</head>
 	<body>
 		<div class="spill"></div>
+		<canvas class="ground ground--dither" data-dither></canvas>
+		<canvas class="ground ground--liquid" data-liquid></canvas>
 
 		<div class="stage">
 			<div class="screen" data-screen>
@@ -238,6 +332,7 @@ const CHANNELS = artDirection
 					<div class="film__screen"></div>
 				</div>
 				<div class="glass" aria-hidden="true"></div>
+				<div class="corners" aria-hidden="true"></div>
 				<div class="osd">
 					<span class="osd__rec"><s></s> on air</span>
 					<b data-osd-n>CH 01</b>
@@ -251,6 +346,14 @@ const CHANNELS = artDirection
 			<div class="hint" data-hint>Keep scrolling to change channels</div>
 		</div>
 
+		<div class="room">
+			<button type="button" data-bg="black" aria-pressed="true">Black</button>
+			<button type="button" data-bg="white" aria-pressed="false">White</button>
+			<button type="button" data-bg="pink" aria-pressed="false">Pink</button>
+			<button type="button" data-bg="dither" aria-pressed="false">Dither</button>
+			<button type="button" data-bg="liquid" aria-pressed="false">Liquid</button>
+		</div>
+
 		<div class="over">
 			<div class="row">
 				<a class="mark" href="#"><i>F</i><i data-slot>X</i><i>R</i><i data-slot>X</i><i>H</i></a>
@@ -262,7 +365,7 @@ const CHANNELS = artDirection
 			</div>
 			<div></div>
 			<div class="row foot">
-				<span>Multidisciplinary designer</span>
+				<span class="role"><b data-role>Multidisciplinary designer</b></span>
 				<span>Based in Spain, UAE &amp; wherever work takes me</span>
 			</div>
 		</div>
@@ -319,6 +422,15 @@ const CHANNELS = artDirection
 			drawSnow();
 			if (!still.matches) setInterval(drawSnow, 80);
 
+			// The opening reel never goes through tune(), so size to it here.
+			const fit = () => {
+				if (!vid.videoWidth || !vid.videoHeight) return;
+				screen.style.setProperty('--arw', vid.videoWidth);
+				screen.style.setProperty('--arh', vid.videoHeight);
+			};
+			if (vid.readyState >= 1) fit();
+			else vid.addEventListener('loadedmetadata', fit, { once: true });
+
 			const HOME = '/video/home';
 			let current = HOME;
 			let changes = 0;
@@ -338,6 +450,15 @@ const CHANNELS = artDirection
 					vid.load();
 					const p = vid.play();
 					if (p) p.catch(() => {});
+					vid.addEventListener(
+						'loadedmetadata',
+						() => {
+							if (!vid.videoWidth || !vid.videoHeight) return;
+							screen.style.setProperty('--arw', vid.videoWidth);
+							screen.style.setProperty('--arh', vid.videoHeight);
+						},
+						{ once: true },
+					);
 					if (opts.n) osdN.textContent = 'CH ' + opts.n;
 					if (opts.title) title.textContent = opts.title;
 					screen.removeAttribute('data-burst');
@@ -375,7 +496,160 @@ const CHANNELS = artDirection
 				}
 			}, { passive: true });
 
-			window.__HOME = { tune, panes, screen, vid };
+			// ---- the role line cycles through what she actually does ----
+			const ROLES = [
+				'Multidisciplinary designer', 'Graphic design', 'Branding', 'Art direction',
+				'Photography', 'Videography', 'CGI & AI content', 'Type & lettering',
+			];
+			const role = document.querySelector('[data-role]');
+			if (!still.matches) {
+				let ri = 0;
+				setInterval(() => {
+					role.setAttribute('data-out', '');
+					setTimeout(() => {
+						ri = (ri + 1) % ROLES.length;
+						role.textContent = ROLES[ri];
+						// Put it back below the line before letting it rise,
+						// with no transition, or it slides in from the wrong way.
+						role.style.transition = 'none';
+						role.style.transform = 'translateY(0.9em)';
+						role.style.opacity = '0';
+						requestAnimationFrame(() => {
+							role.style.transition = '';
+							role.removeAttribute('data-out');
+							role.style.transform = '';
+							role.style.opacity = '';
+						});
+					}, 420);
+				}, 2600);
+			}
+
+			// ---- grounds ----
+			const dith = document.querySelector('[data-dither]');
+			const liq = document.querySelector('[data-liquid]');
+			let mode = 'black';
+			let mx = 0.5, my = 0.42;
+
+			const rooms = [...document.querySelectorAll('.room button')];
+			function setBg(v) {
+				mode = v;
+				if (v === 'black') document.body.removeAttribute('data-bg');
+				else document.body.setAttribute('data-bg', v);
+				rooms.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bg === v)));
+				if (v === 'dither') drawDither();
+				if (v === 'liquid') sizeLiquid();
+			}
+			rooms.forEach((b) => b.addEventListener('click', () => setBg(b.dataset.bg)));
+
+			// One drop per frame at most. A pointer can fire far faster than
+			// the surface is stepped, and feeding every event in floods it.
+			let lastDrop = 0;
+			addEventListener('pointermove', (e) => {
+				mx = e.clientX / innerWidth;
+				my = e.clientY / innerHeight;
+				if (mode !== 'liquid') return;
+				const now = performance.now();
+				if (now - lastDrop < 28) return;
+				lastDrop = now;
+				drop(e.clientX, e.clientY, 520);
+			}, { passive: true });
+
+			// Ordered dithering: an 8x8 Bayer matrix thresholds a radial ramp
+			// that follows the cursor, so the gradient is rendered in hard
+			// black and white dots rather than smooth tone.
+			const BAYER = [
+				[0, 32, 8, 40, 2, 34, 10, 42], [48, 16, 56, 24, 50, 18, 58, 26],
+				[12, 44, 4, 36, 14, 46, 6, 38], [60, 28, 52, 20, 62, 30, 54, 22],
+				[3, 35, 11, 43, 1, 33, 9, 41], [51, 19, 59, 27, 49, 17, 57, 25],
+				[15, 47, 7, 39, 13, 45, 5, 37], [63, 31, 55, 23, 61, 29, 53, 21],
+			];
+			const dc = dith.getContext('2d', { willReadFrequently: true });
+			function drawDither() {
+				const w = (dith.width = Math.ceil(innerWidth / 3));
+				const h = (dith.height = Math.ceil(innerHeight / 3));
+				const img = dc.createImageData(w, h);
+				const d = img.data;
+				const cx = mx * w, cy = my * h;
+				const far = Math.hypot(w, h);
+				for (let y = 0; y < h; y++) {
+					for (let x = 0; x < w; x++) {
+						const t = 1 - Math.min(1, Math.hypot(x - cx, y - cy) / (far * 0.55));
+						const v = t * t * 48;
+						const on = v > BAYER[y & 7][x & 7] ? 1 : 0;
+						const i = (y * w + x) * 4;
+						d[i] = on ? 150 : 0;
+						d[i + 1] = on ? 48 : 0;
+						d[i + 2] = on ? 133 : 0;
+						d[i + 3] = 255;
+					}
+				}
+				dc.putImageData(img, 0, 0);
+			}
+
+			// Water: the standard two-buffer height field. Each cell becomes
+			// the average of its neighbours minus its own previous height,
+			// damped, which is what makes rings spread and interfere instead
+			// of just fading.
+			const lc = liq.getContext('2d');
+			let LW = 0, LH = 0, cur = null, prv = null;
+			function sizeLiquid() {
+				LW = liq.width = Math.ceil(innerWidth / 6);
+				LH = liq.height = Math.ceil(innerHeight / 6);
+				cur = new Float32Array(LW * LH);
+				prv = new Float32Array(LW * LH);
+			}
+			function drop(px, py, power) {
+				if (!cur) return;
+				const x = Math.round((px / innerWidth) * LW);
+				const y = Math.round((py / innerHeight) * LH);
+				if (x < 1 || y < 1 || x >= LW - 1 || y >= LH - 1) return;
+				prv[y * LW + x] += power;
+			}
+			function stepLiquid() {
+				if (mode !== 'liquid' || !cur) return;
+				for (let y = 1; y < LH - 1; y++) {
+					for (let x = 1; x < LW - 1; x++) {
+						const i = y * LW + x;
+						cur[i] =
+							(prv[i - 1] + prv[i + 1] + prv[i - LW] + prv[i + LW]) / 2 - cur[i];
+						cur[i] *= 0.974;
+					}
+				}
+				const t = prv; prv = cur; cur = t;
+				const img = lc.createImageData(LW, LH);
+				const d = img.data;
+				for (let y = 1; y < LH - 1; y++) {
+					for (let x = 1; x < LW - 1; x++) {
+						const i = y * LW + x;
+						// Shade by slope, not height: that is what reads as a
+						// surface catching light rather than a glowing blob.
+						const sx = prv[i - 1] - prv[i + 1];
+						const sy = prv[i - LW] - prv[i + LW];
+						const l = Math.min(255, Math.abs(sx + sy) * 10);
+						d[i * 4] = l;
+						d[i * 4 + 1] = l * 0.4;
+						d[i * 4 + 2] = l * 0.9;
+						d[i * 4 + 3] = 255;
+					}
+				}
+				lc.putImageData(img, 0, 0);
+			}
+
+			let last = 0;
+			(function loop(t) {
+				requestAnimationFrame(loop);
+				if (t - last < 33) return;
+				last = t;
+				stepLiquid();
+				if (mode === 'dither') drawDither();
+			})(0);
+
+			addEventListener('resize', () => {
+				if (mode === 'dither') drawDither();
+				if (mode === 'liquid') sizeLiquid();
+			});
+
+			window.__HOME = { tune, panes, screen, vid, setBg };
 		</script>
 	</body>
 </html>
